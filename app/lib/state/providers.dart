@@ -125,6 +125,12 @@ final Provider<AppRepository> repositoryProvider = Provider<AppRepository>(
   },
 );
 
+/// What time it is, for what the hour of the day changes on screen: Funki
+/// worries in the evening and dozes off once a late day is done. The wall
+/// clock; widget tests pin it, so they do not pass by day and fail by night.
+final Provider<DateTime Function()> clockProvider =
+    Provider<DateTime Function()>((Ref ref) => DateTime.now);
+
 final Provider<NotificationService> notificationsProvider =
     Provider<NotificationService>(
   (Ref ref) => throw UnimplementedError('notificationsProvider not initialised'),

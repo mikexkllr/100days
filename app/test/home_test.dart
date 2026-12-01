@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hundred_core/hundred_core.dart';
 import 'package:hundred_days/data/app_repository.dart';
 import 'package:hundred_days/l10n/l10n.dart';
+import 'package:hundred_days/state/providers.dart';
 import 'package:hundred_days/ui/celebration/day_complete.dart';
 import 'package:hundred_days/ui/home/coach_card.dart';
 import 'package:hundred_days/ui/home/home_screen.dart';
@@ -39,9 +41,18 @@ void main() {
     repository = await testRepository();
   });
 
+  /// Today at [hour] o'clock, for a test that pins the home screen's clock.
+  DateTime todayAt(int hour) {
+    final DayKey today = DayKey.today();
+    return DateTime(today.year, today.month, today.day, hour);
+  }
+
+  /// [now] pins the home screen's clock; pass it whenever the test looks at
+  /// something the hour of the day changes, such as Funki's mood.
   Future<void> pump(
     WidgetTester tester, {
     Locale locale = const Locale('de'),
+    DateTime? now,
   }) async {
     // Taller than any phone on purpose: the home screen is a lazily built
     // scroll view, so whatever lies below the fold is unbuilt or offstage and
@@ -54,6 +65,9 @@ void main() {
     await tester.pumpWidget(wrapForTest(
       repository: repository,
       locale: locale,
+      overrides: <Override>[
+        if (now != null) clockProvider.overrideWithValue(() => now),
+      ],
       child: const HomeScreen(),
     ));
     await tester.pumpAndSettle();
@@ -276,7 +290,8 @@ void main() {
   testWidgets('Funki waits on an open day and grins when it is done',
       (WidgetTester tester) async {
     await startChallenge(habits: <HabitCategory>[HabitCategory.noSugar]);
-    await pump(tester);
+    // In the middle of the day: late in the evening a fed Funki dozes off.
+    await pump(tester, now: todayAt(12));
 
     FlameMascot mascot() =>
         tester.widget<FlameMascot>(find.byType(FlameMascot).first);
@@ -290,6 +305,26 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(mascot().mood, MascotMood.happy);
+    expect(mascot().stage, FlameStage.spark);
+    expect(find.byType(DayCountdown), findsNothing);
+    expect(find.text('Heute gefüttert. Bis morgen.'), findsOneWidget);
+  });
+
+  testWidgets('a day done late in the evening sends Funki to sleep',
+      (WidgetTester tester) async {
+    await startChallenge(habits: <HabitCategory>[HabitCategory.noSugar]);
+    await pump(tester, now: todayAt(23));
+
+    FlameMascot mascot() =>
+        tester.widget<FlameMascot>(find.byType(FlameMascot).first);
+    expect(mascot().mood, MascotMood.hopeful);
+
+    await holdToIgnite(tester, 'Heute clean');
+    await tester.tap(find.byKey(const Key('celebration-continue')));
+    await tester.pumpAndSettle();
+
+    // Fed, and past his bedtime: no grin, he dozes off until the morning.
+    expect(mascot().mood, MascotMood.sleepy);
     expect(mascot().stage, FlameStage.spark);
     expect(find.byType(DayCountdown), findsNothing);
     expect(find.text('Heute gefüttert. Bis morgen.'), findsOneWidget);

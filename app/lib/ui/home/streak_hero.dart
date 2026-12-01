@@ -30,11 +30,15 @@ class StreakHero extends StatefulWidget {
   const StreakHero({
     super.key,
     required this.snapshot,
+    required this.clock,
     this.onTapDay,
     this.holdFill,
     this.ringKey,
     this.feeds = 0,
   });
+
+  /// What time it is: Funki's mood and the clock on the day run on it.
+  final DateTime Function() clock;
 
   /// Marks the ring, so an ember can find its way to Funki.
   final Key? ringKey;
@@ -89,7 +93,7 @@ class _StreakHeroState extends State<StreakHero> {
     final StreakStats streak = snapshot.me.streak;
     final TodayState state = TodayState.of(snapshot);
     final Fire fire = state.fire;
-    final DateTime now = DateTime.now();
+    final DateTime now = widget.clock();
     final Duration left =
         DateTime(now.year, now.month, now.day + 1).difference(now);
 
@@ -191,7 +195,12 @@ class _StreakHeroState extends State<StreakHero> {
                     style: labelStyle(color: AppColors.textSecondary),
                   ),
                   const SizedBox(height: 12),
-                  _StatusLine(status: status, streak: streak.current, fire: fire),
+                  _StatusLine(
+                    status: status,
+                    streak: streak.current,
+                    fire: fire,
+                    clock: widget.clock,
+                  ),
                 ],
               ),
             ),
@@ -329,11 +338,13 @@ class _StatusLine extends StatelessWidget {
     required this.status,
     required this.streak,
     required this.fire,
+    required this.clock,
   });
 
   final HeroStatus status;
   final int streak;
   final Fire fire;
+  final DateTime Function() clock;
 
   @override
   Widget build(BuildContext context) {
@@ -350,6 +361,7 @@ class _StatusLine extends StatelessWidget {
             AppColors.textSecondary);
       case HeroStatus.open:
         return DayCountdown(
+          clock: clock,
           builder: (BuildContext context, Duration left) {
             final String time = formatCountdown(left);
             final bool late = left.inHours < 4;
@@ -425,9 +437,16 @@ class _StatusLine extends StatelessWidget {
 
 /// Rebuilds every second with the time left until midnight.
 class DayCountdown extends StatefulWidget {
-  const DayCountdown({super.key, required this.builder});
+  const DayCountdown({
+    super.key,
+    required this.builder,
+    this.clock = DateTime.now,
+  });
 
   final Widget Function(BuildContext context, Duration left) builder;
+
+  /// What time it is; the wall clock unless the screen has its own.
+  final DateTime Function() clock;
 
   @override
   State<DayCountdown> createState() => _DayCountdownState();
@@ -452,7 +471,7 @@ class _DayCountdownState extends State<DayCountdown> {
 
   @override
   Widget build(BuildContext context) {
-    final DateTime now = DateTime.now();
+    final DateTime now = widget.clock();
     final Duration left =
         DateTime(now.year, now.month, now.day + 1).difference(now);
     return widget.builder(context, left);

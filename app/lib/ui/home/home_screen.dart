@@ -188,6 +188,7 @@ class _HomeBodyState extends ConsumerState<_HomeBody> {
           const SizedBox(height: AppSpacing.sm),
           StreakHero(
             snapshot: snapshot,
+            clock: ref.watch(clockProvider),
             holdFill: _holdFill,
             ringKey: _ringKey,
             feeds: _feeds,
