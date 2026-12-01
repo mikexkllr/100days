@@ -135,6 +135,29 @@ void main() {
       expect(en.mascotHopeful2, isNot(de.mascotHopeful2));
     });
 
+    test('fed and sleepy, Funki goes to bed instead of calling it a rest day',
+        () {
+      for (final AppLocalizations l10n in <AppLocalizations>[en, de]) {
+        final List<String> bedtime = l10n.mascotLines(MascotMood.sleepy,
+            day: 12, streak: 11, hoursLeft: 1, doneToday: true);
+        final List<String> rest = l10n.mascotLines(MascotMood.sleepy,
+            day: 12, streak: 11, hoursLeft: 1);
+        expect(bedtime, isNotEmpty);
+        for (final String line in bedtime) {
+          expect(line.trim(), isNotEmpty);
+        }
+        expect(bedtime.toSet().intersection(rest.toSet()), isEmpty);
+      }
+      expect(
+        en.mascotLines(MascotMood.sleepy,
+                day: 1, streak: 1, hoursLeft: 1, doneToday: true)
+            .length,
+        de.mascotLines(MascotMood.sleepy,
+                day: 1, streak: 1, hoursLeft: 1, doneToday: true)
+            .length,
+      );
+    });
+
     test('lines about numbers say the true number', () {
       expect(de.mascotWorried1(3), contains('3'));
       expect(en.mascotHappy4(42), contains('42 days'));

@@ -27,11 +27,15 @@ extension MascotL10n on AppLocalizations {
   /// line about the hours left only appears when [hoursLeft] is known and at
   /// least one (pass 0 where the line would outlive the number, like on the
   /// home screen widget).
+  ///
+  /// Sleepy on a day that is [doneToday] means fed and late: he is going to
+  /// bed, so he says that rather than one of the rest day's lines.
   List<String> mascotLines(
     MascotMood mood, {
     required int day,
     required int streak,
     required int hoursLeft,
+    bool doneToday = false,
   }) =>
       switch (mood) {
         MascotMood.hungry => <String>[
@@ -56,6 +60,11 @@ extension MascotL10n on AppLocalizations {
             mascotHappy4(streak),
             mascotHappy5,
             mascotHappy6,
+          ],
+        MascotMood.sleepy when doneToday => <String>[
+            mascotSleepyFed1,
+            mascotSleepyFed2,
+            mascotSleepyFed3,
           ],
         MascotMood.sleepy => <String>[
             mascotSleepy1,
@@ -83,9 +92,15 @@ extension MascotL10n on AppLocalizations {
     required int day,
     required int streak,
     required int hoursLeft,
+    bool doneToday = false,
   }) {
-    final List<String> lines =
-        mascotLines(mood, day: day, streak: streak, hoursLeft: hoursLeft);
+    final List<String> lines = mascotLines(
+      mood,
+      day: day,
+      streak: streak,
+      hoursLeft: hoursLeft,
+      doneToday: doneToday,
+    );
     return lines[(day * 7 + mood.index).abs() % lines.length];
   }
 

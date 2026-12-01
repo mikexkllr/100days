@@ -4008,6 +4008,24 @@ abstract class AppLocalizations {
   /// **'Rest is part of the plan. The streak waits.'**
   String get mascotSleepy3;
 
+  /// No description provided for @mascotSleepyFed1.
+  ///
+  /// In en, this message translates to:
+  /// **'Fed and full. Off to bed. Zzz.'**
+  String get mascotSleepyFed1;
+
+  /// No description provided for @mascotSleepyFed2.
+  ///
+  /// In en, this message translates to:
+  /// **'Done. Now I can sleep in peace.'**
+  String get mascotSleepyFed2;
+
+  /// No description provided for @mascotSleepyFed3.
+  ///
+  /// In en, this message translates to:
+  /// **'Day\'s done. I\'ll glow low till it\'s light out.'**
+  String get mascotSleepyFed3;
+
   /// No description provided for @mascotWorried1.
   ///
   /// In en, this message translates to:

@@ -14,6 +14,7 @@ import 'package:hundred_days/ui/home/streak_hero.dart';
 import 'package:hundred_days/ui/home/today.dart';
 import 'package:hundred_days/ui/home/week_strip.dart';
 import 'package:hundred_days/ui/mascot/flame_mascot.dart';
+import 'package:hundred_days/ui/mascot/speech_bubble.dart';
 import 'package:hundred_days/ui/motion/rolling_number.dart';
 import 'package:hundred_days/ui/nutrition/diary_view.dart';
 import 'package:hundred_days/ui/widgets/day_board.dart';
@@ -328,6 +329,16 @@ void main() {
     expect(mascot().stage, FlameStage.spark);
     expect(find.byType(DayCountdown), findsNothing);
     expect(find.text('Heute gefüttert. Bis morgen.'), findsOneWidget);
+    // And he says so — not one of the rest day's lines.
+    final AppLocalizations de = await localizationsFor(const Locale('de'));
+    final String said = tester
+        .widget<SpeechBubble>(find.byKey(const Key('mascot-bubble')))
+        .text;
+    expect(
+      de.mascotLines(MascotMood.sleepy,
+          day: 1, streak: 1, hoursLeft: 1, doneToday: true),
+      contains(said),
+    );
   });
 
   testWidgets('the week strip shows today and the days around it',

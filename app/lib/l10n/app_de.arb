@@ -1324,6 +1324,9 @@
   "mascotSleepy1": "Pausentag. Ich glühe nur leise vor mich hin.",
   "mascotSleepy2": "Heute nichts geplant. Ich lade auf. Zzz.",
   "mascotSleepy3": "Pause gehört zum Plan. Der Streak wartet.",
+  "mascotSleepyFed1": "Satt und zufrieden. Ab ins Bett. Zzz.",
+  "mascotSleepyFed2": "Erledigt. Jetzt kann ich in Ruhe schlafen.",
+  "mascotSleepyFed3": "Tag geschafft. Ich glühe leise, bis es hell wird.",
   "mascotWorried1": "Psst. Noch {hours} Std. Mir wird kalt.",
   "@mascotWorried1": {
     "placeholders": {

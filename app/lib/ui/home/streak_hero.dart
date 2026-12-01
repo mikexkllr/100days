@@ -122,6 +122,7 @@ class _StreakHeroState extends State<StreakHero> {
           day: challenge.dayNumber(today),
           streak: streak.current,
           hoursLeft: left.inHours,
+          doneToday: state.complete,
         );
     final bool worried = status == HeroStatus.open && mood == MascotMood.worried;
     // The last four hours of an open day with a streak at stake: he trembles,

@@ -1743,6 +1743,9 @@
   "mascotSleepy1": "Rest day. I'm just glowing quietly.",
   "mascotSleepy2": "Nothing scheduled. Recharging. Zzz.",
   "mascotSleepy3": "Rest is part of the plan. The streak waits.",
+  "mascotSleepyFed1": "Fed and full. Off to bed. Zzz.",
+  "mascotSleepyFed2": "Done. Now I can sleep in peace.",
+  "mascotSleepyFed3": "Day's done. I'll glow low till it's light out.",
   "mascotWorried1": "Psst. {hours} h left. I'm getting cold.",
   "@mascotWorried1": {
     "placeholders": {

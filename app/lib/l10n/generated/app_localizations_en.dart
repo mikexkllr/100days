@@ -2472,6 +2472,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mascotSleepy3 => 'Rest is part of the plan. The streak waits.';
 
   @override
+  String get mascotSleepyFed1 => 'Fed and full. Off to bed. Zzz.';
+
+  @override
+  String get mascotSleepyFed2 => 'Done. Now I can sleep in peace.';
+
+  @override
+  String get mascotSleepyFed3 =>
+      'Day\'s done. I\'ll glow low till it\'s light out.';
+
+  @override
   String mascotWorried1(int hours) {
     return 'Psst. $hours h left. I\'m getting cold.';
   }
