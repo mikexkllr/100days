@@ -9134,6 +9134,12 @@ abstract class AppLocalizations {
   /// **'That could not be undone. Try again in a moment.'**
   String get funkiUndoFailed;
 
+  /// No description provided for @funkiNutritionPlanOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was entered: your nutrition plan is off, and without it there is no food diary. Turn it on and I\'ll enter it.'**
+  String get funkiNutritionPlanOff;
+
   /// No description provided for @funkiQuotaUsedUp.
   ///
   /// In en, this message translates to:

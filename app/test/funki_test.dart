@@ -11,6 +11,7 @@ import 'package:hundred_days/ui/funki/funki_sheet.dart';
 import 'package:hundred_days/ui/funki/funki_widgets.dart';
 import 'package:hundred_days/ui/mealplan/week_plan_view.dart';
 import 'package:hundred_days/ui/nutrition/diary_view.dart';
+import 'package:hundred_days/ui/nutrition/nutrition_goals_screen.dart';
 
 import 'helpers.dart';
 
@@ -158,6 +159,37 @@ void main() {
     await tester.pumpAndSettle();
     s = await repository.snapshot();
     expect(s.me.intakeOn(DayKey.today()).entries, isEmpty);
+  });
+
+  testWidgets('with the nutrition plan off, nothing goes in — and the app says so, with the way to turn it on',
+      (WidgetTester tester) async {
+    final Challenge on = _challenge();
+    await repository.updateChallenge(on.copyWith(
+      goal: on.goal.copyWith(nutritionPlanEnabled: false),
+    ));
+    final _ScriptedBrain brain = _ScriptedBrain(<_Step>[
+      // Whatever the model says, the notice comes from the app.
+      const _Step('Erledigt!', calls: <(String, Map<String, dynamic>)>[
+        ('log_food', <String, dynamic>{
+          'slot': 'lunch',
+          'foods': <Map<String, dynamic>>[
+            <String, dynamic>{'name': 'Omelette', 'grams': 250, 'kcal': 400, 'protein': 25, 'carbs': 30, 'fat': 20},
+          ],
+        }),
+      ]),
+    ]);
+    await pump(tester, askButton(), brain);
+
+    await ask(tester, 'Hatte ein Omelette mit Reis');
+
+    expect(brain.results.single, contains('Nothing was written'));
+    final AppSnapshot s = await repository.snapshot();
+    expect(s.me.intakeOn(DayKey.today()).entries, isEmpty);
+    expect(find.byKey(const Key('funki-nutrition-off')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('funki-enable-nutrition')));
+    await tester.pumpAndSettle();
+    expect(find.byType(NutritionGoalsScreen), findsOneWidget);
   });
 
   testWidgets('a habit is checked off on the word, and the tick can be taken back',
