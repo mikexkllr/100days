@@ -56,7 +56,10 @@ Every answer is checked before it counts, and every check lives in
   through `parseMealPlan`, `log_food` through `foodEstimateFrom` (the same
   check as a meal estimate); a refused answer goes back to the model with
   why, so it can fix it. Every change — a diary entry, a check-in, a meal,
-  a line on the list — is shown with an undo.
+  a line on the list — is shown with an undo. What the user has to fix
+  in the app (`FunkiNotice`: a diary entry with the nutrition plan off)
+  the app says itself under his answer, with a button to fix it, whatever
+  the model made of it.
 
 Every failure — no allowance, network, nonsense — falls back: the coach to
 its rules, the diary to the food table, the planner to planning by hand.

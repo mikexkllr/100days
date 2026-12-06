@@ -3985,6 +3985,7 @@
   "funkiSuggestPlan2": "Make the shopping list from the plan",
   "funkiContinueInChat": "Go on in the chat",
   "funkiUndoFailed": "That could not be undone. Try again in a moment.",
+  "funkiNutritionPlanOff": "Nothing was entered: your nutrition plan is off, and without it there is no food diary. Turn it on and I'll enter it.",
   "funkiQuotaUsedUp": "Your AI allowance for this month is used up, so I can't answer right now. Premium or your own API key gets me going again at once.",
   "habitsRequired": "Required",
   "habitsOptional": "Optional",
