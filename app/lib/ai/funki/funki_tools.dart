@@ -40,11 +40,14 @@ FunkiConversation? createFunkiConversation(
       focus,
       container.read(appStateProvider).valueOrNull,
     ),
-    tools: (void Function(FunkiChange) record) => FunkiToolbox(
+    tools: (void Function(FunkiChange) record,
+            void Function(FunkiNotice) notice) =>
+        FunkiToolbox(
       container: container,
       l10n: l10n,
       focus: focus,
       record: record,
+      notice: notice,
     ).tools,
   );
 }
@@ -135,12 +138,20 @@ class FunkiToolbox {
     required this.l10n,
     required this.focus,
     required this.record,
-  }) : _c = container;
+    void Function(FunkiNotice notice)? notice,
+  })  : notice = notice ?? _ignore,
+        _c = container;
+
+  static void _ignore(FunkiNotice _) {}
 
   final ProviderContainer _c;
   final AppLocalizations l10n;
   final FunkiFocus focus;
   final void Function(FunkiChange change) record;
+
+  /// What kept a tool from changing something, for the app to say with the
+  /// way to fix it — the model may well not.
+  final void Function(FunkiNotice notice) notice;
 
   Future<AppSnapshot> get _snapshot => _c.read(appStateProvider.future);
   AppController get _app => _c.read(appStateProvider.notifier);
@@ -457,9 +468,16 @@ class FunkiToolbox {
 
   // ── The food diary ──────────────────────────────────────────────────
 
-  static const String _noDiary =
-      'The user keeps no food diary: there is no nutrition plan. They can '
-      'turn it on in the plan settings.';
+  /// The diary is off: the app shows the way to turn it on under the
+  /// answer, and the model is told that nothing was written — so it does
+  /// not say it was.
+  String get _noDiary {
+    notice(FunkiNotice.nutritionPlanOff);
+    return 'Nothing was written: the user keeps no food diary because their '
+        'nutrition plan is off. Say so plainly in one sentence and do not '
+        'claim anything was entered; the app shows them a button to turn '
+        'the nutrition plan on.';
+  }
 
   Future<Object?> _diary(Map<String, dynamic> input) async {
     final AppSnapshot s = await _snapshot;

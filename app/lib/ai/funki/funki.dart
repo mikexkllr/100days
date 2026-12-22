@@ -49,6 +49,14 @@ class FunkiChange {
   bool undoing = false;
 }
 
+/// Something Funki could not do that the user has to fix in the app — said
+/// by the app under his answer, with the way there, whatever the model
+/// made of it.
+enum FunkiNotice {
+  /// The diary needs the nutrition plan, and it is off.
+  nutritionPlanOff,
+}
+
 /// One message in the conversation.
 class FunkiTurn {
   FunkiTurn.user(this.text)
@@ -69,6 +77,9 @@ class FunkiTurn {
       failure == AiFailure.quotaExceeded || failure == AiFailure.premiumOnly;
 
   final List<FunkiChange> changes = <FunkiChange>[];
+
+  /// What stood in the way of a change, once each.
+  final Set<FunkiNotice> notices = <FunkiNotice>{};
 }
 
 /// What answers: the language model with Funki's tools. Tests put a script
@@ -105,9 +116,12 @@ class DartanticFunkiBrain implements FunkiBrain {
   }
 }
 
-/// Builds Funki's tools; each change a tool makes goes to [record].
+/// Builds Funki's tools; each change a tool makes goes to [record], and
+/// what kept one from making it to [notice].
 typedef FunkiToolsFactory = List<Tool> Function(
-    void Function(FunkiChange change) record);
+  void Function(FunkiChange change) record,
+  void Function(FunkiNotice notice) notice,
+);
 
 /// A conversation with Funki: the turns the user sees, the history the
 /// model sees, and the changes made on the way. The one-line "ask Funki"
@@ -149,6 +163,7 @@ class FunkiConversation extends ChangeNotifier {
     final String question = text.trim();
     if (question.isEmpty || _thinking) return null;
     final List<FunkiChange> pending = <FunkiChange>[];
+    final Set<FunkiNotice> notices = <FunkiNotice>{};
     turns.add(FunkiTurn.user(question));
     _thinking = true;
     _notify();
@@ -159,7 +174,7 @@ class FunkiConversation extends ChangeNotifier {
       final ({String output, List<ChatMessage> messages}) result =
           await brain.reply(question,
               history: List<ChatMessage>.of(_history),
-              tools: _tools(pending.add));
+              tools: _tools(pending.add, notices.add));
       // The whole exchange is history for the next turn: what was asked,
       // the tool calls, their results and the answer.
       _history.addAll(result.messages);
@@ -168,6 +183,7 @@ class FunkiConversation extends ChangeNotifier {
       answer = FunkiTurn.funki('', failure: classifyAiError(error));
     }
     answer.changes.addAll(pending);
+    answer.notices.addAll(notices);
     turns.add(answer);
     _thinking = false;
     _notify();

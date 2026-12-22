@@ -1,0 +1,5 @@
+• Haushalt beitreten: Du siehst beide Pläne nebeneinander, und deiner kommt auf Wunsch mit.
+• Plan später einrichten: Ein Satz genügt, Funki baut ihn dir.
+• Funki sagt Bescheid, wenn der Ernährungsplan ausgeschaltet ist.
+• Schlägt die Anmeldung fehl, erfährst du, woran es liegt.
+• Kleine Darstellungsfehler behoben.

@@ -5666,6 +5666,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'That could not be undone. Try again in a moment.';
 
   @override
+  String get funkiNutritionPlanOff =>
+      'Nothing was entered: your nutrition plan is off, and without it there is no food diary. Turn it on and I\'ll enter it.';
+
+  @override
   String get funkiQuotaUsedUp =>
       'Your AI allowance for this month is used up, so I can\'t answer right now. Premium or your own API key gets me going again at once.';
 

@@ -13,6 +13,7 @@ import '../../state/providers.dart';
 import '../../theme/theme.dart';
 import '../mascot/flame_mascot.dart';
 import '../motion/motion.dart';
+import '../nutrition/nutrition_goals_screen.dart';
 import '../settings/ai_screen.dart' show showPaywall;
 import '../widgets/app_card.dart';
 import 'funki_sheet.dart';
@@ -294,6 +295,20 @@ class FunkiTurnView extends StatelessWidget {
     }
   }
 
+  /// Where the nutrition plan is switched on: its targets, over the sheet,
+  /// so the conversation is still there afterwards.
+  void _enableNutrition(BuildContext context) {
+    final Challenge? challenge = ProviderScope.containerOf(context)
+        .read(appStateProvider)
+        .valueOrNull
+        ?.challenge;
+    if (challenge == null) return;
+    Navigator.of(context).push<void>(MaterialPageRoute<void>(
+      builder: (BuildContext context) =>
+          NutritionGoalsScreen(challenge: challenge),
+    ));
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
@@ -326,6 +341,20 @@ class FunkiTurnView extends StatelessWidget {
                 child: Text(l10n.aiPaywallAction),
               ),
             ),
+          if (turn.notices.contains(FunkiNotice.nutritionPlanOff)) ...<Widget>[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              l10n.funkiNutritionPlanOff,
+              key: const Key('funki-nutrition-off'),
+              style: text.bodySmall?.copyWith(color: AppColors.textSecondary),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            FilledButton.tonal(
+              key: const Key('funki-enable-nutrition'),
+              onPressed: () => _enableNutrition(context),
+              child: Text(l10n.planEnableNutrition),
+            ),
+          ],
         ],
       ),
     );

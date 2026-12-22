@@ -5689,6 +5689,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das ließ sich nicht rückgängig machen. Versuch es gleich noch einmal.';
 
   @override
+  String get funkiNutritionPlanOff =>
+      'Nichts eingetragen: Dein Ernährungsplan ist aus, und ohne ihn gibt es kein Ernährungstagebuch. Schalte ihn ein, dann trage ich es ein.';
+
+  @override
   String get funkiQuotaUsedUp =>
       'Dein KI-Kontingent für diesen Monat ist aufgebraucht, deshalb kann ich gerade nicht antworten. Mit Premium oder deinem eigenen API-Key geht es sofort weiter.';
 
