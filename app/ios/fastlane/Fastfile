@@ -141,7 +141,8 @@ platform :ios do
       skip_screenshots: false,
       overwrite_screenshots: true,
       force: true,
-      automatic_release: false,
+      # Approved versions go live without a click in App Store Connect.
+      automatic_release: true,
       run_precheck_before_submit: false,
       submit_for_review: auto_submit,
       submission_information: { add_id_info_uses_idfa: false },
