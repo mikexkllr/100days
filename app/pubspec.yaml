@@ -3,7 +3,7 @@ description: >-
   100 days and far beyond: an open-source challenge app with friends,
   leagues, training and nutrition plans, and an AI coach.
 publish_to: none
-version: 0.1.0+1
+version: 0.1.1+1
 
 environment:
   sdk: ">=3.10.0 <4.0.0"
