@@ -1958,17 +1958,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get householdInviteShort => 'Einladen';
 
   @override
-  String get householdInviteTitle => 'In den Haushalt einladen';
+  String get householdInviteTitle => 'In die Gruppe einladen';
 
   @override
-  String get householdJoin => 'Einem Haushalt beitreten';
+  String get householdJoin => 'Einer Gruppe beitreten';
 
   @override
   String get householdJoinAction => 'Beitreten';
 
   @override
   String get householdJoinBody =>
-      'Ihr teilt Essensplan und Einkaufsliste. Dein Tagebuch bleibt privat, deine Ziele auch, außer du teilst sie.';
+      'Ab dann seht und ändert ihr dasselbe. Dein Tagebuch bleibt privat, deine Ziele auch, außer du teilst sie.';
 
   @override
   String householdJoinTitle(String name) {
@@ -1976,11 +1976,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get householdJoined => 'Du bist drin. Der Plan ist jetzt geteilt.';
+  String get householdJoined => 'Du bist drin. Ab jetzt plant ihr zusammen.';
 
   @override
-  String get householdJustYou =>
-      'Nur du. Lade jemanden zum gemeinsamen Planen ein';
+  String get householdJustYou => 'Nur du. Lade jemanden ein, um das zu teilen';
 
   @override
   String get householdListHint => 'mit Komma getrennt';
@@ -1990,10 +1989,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Damit, wer plant, deine Portionen passend macht und weglässt, was du nicht isst.';
 
   @override
-  String get householdMeTitle => 'Du im Haushalt';
+  String get householdMeTitle => 'Du in dieser Gruppe';
 
   @override
-  String get householdMembersTitle => 'Wer zusammen kocht und einkauft';
+  String get householdMembersTitle => 'Wer dabei ist';
 
   @override
   String get householdNoTarget => 'Ziele privat, je eine Portion';
@@ -2006,10 +2005,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Salz, Öl, Pfeffer: kommt nicht auf erzeugte Listen';
 
   @override
-  String get householdSaved => 'Für den Haushalt gespeichert.';
+  String get householdSaved => 'Für die Gruppe gespeichert.';
 
   @override
-  String get householdShareTargets => 'Meine Ziele mit dem Haushalt teilen';
+  String get householdShareTargets => 'Meine Ziele mit der Gruppe teilen';
 
   @override
   String get householdShareTargetsNoPlan =>
@@ -2022,7 +2021,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String householdShareText(String link, String code) {
-    return 'Plan unser Essen mit mir in 100 Days: $link (oder gib den Haushalts-Code $code ein)';
+    return 'Lass uns in 100 Days zusammen planen: $link (oder gib den Code $code ein)';
   }
 
   @override
@@ -2032,9 +2031,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get householdShoppingTitle => 'Wann ihr einkauft';
-
-  @override
-  String get householdTitle => 'Haushalt';
 
   @override
   String householdYou(String name) {
@@ -5249,32 +5245,33 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dieses Foto lässt sich nicht lesen — manche HEIC-Fotos nicht. Mach ein neues oder wähl ein JPEG.';
 
   @override
-  String get householdLeave => 'Haushalt verlassen';
+  String get householdLeave => 'Gruppe verlassen';
 
   @override
   String get householdLeaveBody =>
-      'Plan, Rezepte und Listen bleiben bei den anderen. Du fängst mit einem eigenen Haushalt neu an und kannst jederzeit wieder eingeladen werden.';
+      'Was ihr zusammen geplant habt, bleibt bei den anderen. Du kannst jederzeit wieder eingeladen werden.';
 
   @override
   String get householdLeaveFailed =>
-      'Du konntest den Haushalt nicht verlassen. Prüf deine Verbindung und versuch es noch einmal.';
+      'Du konntest die Gruppe nicht verlassen. Prüf deine Verbindung und versuch es noch einmal.';
 
   @override
-  String get householdLeaveTitle => 'Haushalt verlassen?';
+  String get householdLeaveTitle => 'Gruppe verlassen?';
 
   @override
-  String get householdLeft => 'Du hast den Haushalt verlassen.';
+  String get householdLeft => 'Du hast die Gruppe verlassen.';
 
   @override
-  String get householdLoadFailed => 'Der Haushalt konnte nicht geladen werden.';
+  String get householdLoadFailed =>
+      'Deine Gruppen konnten nicht geladen werden.';
 
   @override
   String get householdRemoveBody =>
-      'Plan und Liste sieht die Person dann nicht mehr. Mit einer Einladung kann sie wieder beitreten.';
+      'Die Person sieht dann nicht mehr, was ihr hier teilt. Mit einer Einladung kann sie wieder beitreten.';
 
   @override
   String householdRemoveTitle(String name) {
-    return '$name aus dem Haushalt entfernen?';
+    return '$name aus der Gruppe entfernen?';
   }
 
   @override
@@ -5947,40 +5944,39 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get householdMembersSub =>
-      'Ein Haushalt hat einen Plan: Alle hier sehen und ändern denselben Essensplan und dieselbe Einkaufsliste.';
+      'Alle hier sehen und ändern dasselbe, live.';
 
   @override
-  String get householdTogetherTitle => 'Gemeinsam planen';
+  String get householdTogetherTitle => 'Jemanden dazuholen';
 
   @override
-  String get householdTogetherSub =>
-      'Lade jemanden in diesen Haushalt ein – oder tritt mit einem Code einem anderen bei.';
+  String get householdTogetherSub => 'Partner oder Partnerin, WG, Gym-Buddies.';
 
   @override
   String get householdInviteSub =>
-      'Wer den Code einlöst, plant in diesem Plan mit und kann den eigenen mitbringen.';
+      'Wer den Code einlöst, teilt alles mit dir, was oben eingeschaltet ist, und kann Eigenes mitbringen.';
 
   @override
   String get householdJoinCodeBody =>
-      'Gib den Code ein, den du bekommen hast. Bevor du beitrittst, siehst du, welcher Plan gilt und was aus deinem wird.';
+      'Gib den Code ein, den du bekommen hast. Bevor du beitrittst, siehst du, was die Gruppe teilt und was aus deinen Sachen wird.';
 
   @override
   String householdSharedWith(String names) {
-    return 'Gemeinsamer Plan mit $names';
+    return 'Geteilt mit $names';
   }
 
   @override
-  String get householdJoinTheirs => 'Euer gemeinsamer Plan';
+  String get householdJoinTheirs => 'Das teilt ihr';
 
   @override
   String get householdJoinTheirsNote =>
-      'Der Plan dieses Haushalts bleibt, wie er ist. Ab jetzt planst du dort mit.';
+      'Was die Gruppe geplant hat, bleibt, wie es ist.';
 
   @override
   String get householdJoinTheirsEmpty => 'Dort ist noch nichts geplant';
 
   @override
-  String get householdJoinMine => 'Dein bisheriger Plan';
+  String get householdJoinMine => 'Das hast du für dich allein';
 
   @override
   String get householdJoinMineNothing =>
@@ -5991,33 +5987,27 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get householdJoinBringSub =>
-      'Kommt zum gemeinsamen Plan dazu. Was dort schon geplant ist, bleibt stehen.';
+      'Kommt zu dem dazu, was die Gruppe schon hat. Dort bleibt alles stehen.';
 
   @override
-  String get householdJoinDrop => 'Nicht mitnehmen';
+  String get householdJoinDrop => 'Löschen';
 
   @override
-  String get householdJoinDropSub =>
-      'Wird gelöscht und lässt sich nicht zurückholen.';
+  String get householdJoinDropSub => 'Lässt sich nicht zurückholen.';
 
   @override
-  String householdJoinLeaves(String names) {
-    return 'Du verlässt dafür den Haushalt mit $names. Plan und Listen dort bleiben bei den anderen.';
-  }
-
-  @override
-  String get householdJoinActionDrop => 'Beitreten, meinen Plan löschen';
+  String get householdJoinActionDrop => 'Beitreten, meins löschen';
 
   @override
   String get householdJoinedBrought =>
-      'Du bist drin. Dein Plan ist mitgekommen.';
+      'Du bist drin, und deine Sachen sind mitgekommen.';
 
   @override
   String get householdJoinFailed =>
       'Beitreten hat nicht geklappt. Prüf deine Verbindung und versuch es noch einmal.';
 
   @override
-  String get householdAlreadyIn => 'In diesem Haushalt bist du schon.';
+  String get householdAlreadyIn => 'In dieser Gruppe bist du schon.';
 
   @override
   String householdPlannedCount(int count) {
@@ -6053,17 +6043,17 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get householdLeftoverTitle => 'Dein eigener Plan wartet noch';
+  String get householdLeftoverTitle => 'Du hast noch Eigenes';
 
   @override
   String get householdLeftoverBody =>
-      'Das hattest du geplant, bevor du diesem Haushalt beigetreten bist. Im Moment sieht es niemand.';
+      'Das siehst nur du. Du kannst es in diese Gruppe holen.';
 
   @override
-  String get householdLeftoverBring => 'In diesen Haushalt holen';
+  String get householdLeftoverBring => 'In diese Gruppe holen';
 
   @override
-  String get householdLeftoverDropTitle => 'Deinen eigenen Plan löschen?';
+  String get householdLeftoverDropTitle => 'Dein Eigenes löschen?';
 
   @override
   String householdLeftoverDropBody(String contents) {
@@ -6071,8 +6061,342 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get householdLeftoverBrought => 'Dein Plan ist jetzt im Haushalt.';
+  String get householdLeftoverBrought => 'Ist jetzt in der Gruppe.';
 
   @override
-  String get householdLeftoverDropped => 'Dein eigener Plan ist gelöscht.';
+  String get householdLeftoverDropped => 'Gelöscht.';
+
+  @override
+  String get householdJoinKeep => 'Für mich behalten';
+
+  @override
+  String get householdJoinKeepSub =>
+      'Bleibt getrennt und nur bei dir. Du kannst zwischen beidem wechseln.';
+
+  @override
+  String get householdJoinOthersStay =>
+      'In deinen anderen Gruppen bleibst du. Dort ändert sich nichts.';
+
+  @override
+  String householdChoreCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Aufgaben',
+      one: '1 Aufgabe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get householdLogForMe => 'Andere dürfen Essen für mich eintragen';
+
+  @override
+  String get householdLogForMeSub =>
+      'Wer dich nach dem gemeinsamen Essen antippt, trägt deine Portion in dein Tagebuch ein. Das Tagebuch selbst sieht niemand.';
+
+  @override
+  String get groupsTitle => 'Gemeinsam';
+
+  @override
+  String get groupsSub =>
+      'Teile Essensplan, Einkaufsliste und Haushaltsplan, mit wem du willst. Jede Gruppe hat ihre eigenen.';
+
+  @override
+  String get groupsSettingsSub => 'Partner, WG, Gym-Buddies: wer was teilt';
+
+  @override
+  String get groupsNew => 'Neue Gruppe';
+
+  @override
+  String get groupsCreate => 'Gruppe anlegen';
+
+  @override
+  String get groupName => 'Name';
+
+  @override
+  String get groupNameHint => 'z. B. Wir zwei';
+
+  @override
+  String get groupNameMissing => 'Gib der Gruppe einen Namen.';
+
+  @override
+  String get groupJustMe => 'Nur ich';
+
+  @override
+  String get groupPartner => 'Wir zwei';
+
+  @override
+  String get groupFlat => 'WG';
+
+  @override
+  String get groupFamily => 'Familie';
+
+  @override
+  String get groupGym => 'Gym-Buddies';
+
+  @override
+  String get groupCustom => 'Etwas anderes';
+
+  @override
+  String get groupSharesTitle => 'Was ihr teilt';
+
+  @override
+  String get groupSharesSub =>
+      'Ausgeschaltet verschwindet es für alle aus der Gruppe. Gelöscht wird nichts.';
+
+  @override
+  String get groupSharesLast => 'Eine Gruppe teilt mindestens eine Sache.';
+
+  @override
+  String get groupDelete => 'Gruppe löschen';
+
+  @override
+  String get groupDeleteTitle => 'Gruppe löschen?';
+
+  @override
+  String get groupDeleteBody =>
+      'Du bist allein darin. Alles, was darin geplant ist, wird endgültig gelöscht.';
+
+  @override
+  String get groupDeleted => 'Die Gruppe ist gelöscht.';
+
+  @override
+  String get groupGone => 'Du bist nicht mehr in dieser Gruppe.';
+
+  @override
+  String get sharedMeals => 'Essensplan';
+
+  @override
+  String get sharedMealsSub => 'Das Essen der Woche, mit Portionen für alle';
+
+  @override
+  String get sharedShopping => 'Einkaufsliste';
+
+  @override
+  String get sharedShoppingSub =>
+      'Eine Liste, abgehakt von allen, die gerade im Laden sind';
+
+  @override
+  String get sharedChores => 'Haushaltsplan';
+
+  @override
+  String get sharedChoresSub => 'Wer macht wann was, jeden Tag zum Abhaken';
+
+  @override
+  String get planTabChores => 'Haushalt';
+
+  @override
+  String get habitHousehold => 'Haushalt';
+
+  @override
+  String get habitHouseholdBlurb =>
+      'Die Aufgaben von heute erledigen. Hakt sich ab, sobald alle fertig sind.';
+
+  @override
+  String get choresToday => 'Haushalt heute';
+
+  @override
+  String choresProgress(int done, int total) {
+    return '$done von $total erledigt';
+  }
+
+  @override
+  String get choresOpenPlan => 'Zum Haushaltsplan';
+
+  @override
+  String get choresAdd => 'Aufgabe hinzufügen';
+
+  @override
+  String choresAddOn(String day) {
+    return 'Aufgabe am $day hinzufügen';
+  }
+
+  @override
+  String get choresNone => 'Nichts geplant';
+
+  @override
+  String get choresEmptyTitle => 'Noch keine Aufgaben';
+
+  @override
+  String get choresEmptyBody =>
+      'Plant, wer an welchem Tag saugt, kocht oder den Müll rausbringt. Dann hakt ihr es jeden Tag ab.';
+
+  @override
+  String get choresHabitTitle => 'Mach es zum Teil deiner 100 Tage';
+
+  @override
+  String get choresHabitBody =>
+      'Nimm die Gewohnheit Haushalt dazu. Sie hakt sich ab, sobald deine Aufgaben für den Tag erledigt sind.';
+
+  @override
+  String get choresHabitAction => 'Gewohnheit hinzufügen';
+
+  @override
+  String choreDoneBy(String name) {
+    return 'Erledigt von $name';
+  }
+
+  @override
+  String get choreDone => 'Erledigt';
+
+  @override
+  String choreFor(String names) {
+    return 'Für $names';
+  }
+
+  @override
+  String get choreForAnyone => 'Wer gerade kann';
+
+  @override
+  String get choreYou => 'dich';
+
+  @override
+  String get choreYouDid => 'dir';
+
+  @override
+  String get choreNew => 'Neue Aufgabe';
+
+  @override
+  String get choreEdit => 'Aufgabe ändern';
+
+  @override
+  String get choreTitle => 'Was ist zu tun?';
+
+  @override
+  String get choreTitleHint => 'z. B. Wohnzimmer saugen';
+
+  @override
+  String get choreTitleMissing => 'Schreib, was zu tun ist.';
+
+  @override
+  String get choreWhen => 'Wann?';
+
+  @override
+  String get choreOnce => 'Einmal';
+
+  @override
+  String get choreDaily => 'Jeden Tag';
+
+  @override
+  String get choreWeekly => 'An Wochentagen';
+
+  @override
+  String get choreInterval => 'Alle paar Tage';
+
+  @override
+  String choreEveryNDays(int days) {
+    return 'Alle $days Tage';
+  }
+
+  @override
+  String choreOnDay(String day) {
+    return 'Am $day';
+  }
+
+  @override
+  String choreFromDay(String day) {
+    return 'Ab $day';
+  }
+
+  @override
+  String get choreWho => 'Wer macht es?';
+
+  @override
+  String get choreWhoHint => 'Niemand ausgewählt: wer gerade kann.';
+
+  @override
+  String choreDeleteTitle(String title) {
+    return '„$title“ löschen?';
+  }
+
+  @override
+  String get choreDeleteBody =>
+      'Die Aufgabe verschwindet von allen Tagen, für die ganze Gruppe.';
+
+  @override
+  String get choreIdeaVacuum => 'Staubsaugen';
+
+  @override
+  String get choreIdeaMop => 'Boden wischen';
+
+  @override
+  String get choreIdeaBathroom => 'Bad putzen';
+
+  @override
+  String get choreIdeaKitchen => 'Küche aufräumen';
+
+  @override
+  String get choreIdeaDishes => 'Abwasch';
+
+  @override
+  String get choreIdeaLaundry => 'Wäsche waschen';
+
+  @override
+  String get choreIdeaBins => 'Müll rausbringen';
+
+  @override
+  String get choreIdeaBeds => 'Betten beziehen';
+
+  @override
+  String get choreIdeaPlants => 'Blumen gießen';
+
+  @override
+  String get choreIdeaCook => 'Kochen';
+
+  @override
+  String get whoAteTitle => 'Wer hat mitgegessen?';
+
+  @override
+  String get whoAteSub =>
+      'Alle, die du antippst, bekommen ihre Portion ins eigene Tagebuch.';
+
+  @override
+  String whoAteLog(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Für $count Personen eintragen',
+      one: 'Für 1 Person eintragen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String whoAteLogged(String names) {
+    return 'Eingetragen für $names.';
+  }
+
+  @override
+  String whoAteRefuses(String names) {
+    return 'Trägt Essen lieber selbst ein: $names.';
+  }
+
+  @override
+  String whoAteWithdraw(String name) {
+    return 'Eintrag für $name zurücknehmen';
+  }
+
+  @override
+  String whoAteWithdrawn(String name) {
+    return 'Für $name zurückgenommen.';
+  }
+
+  @override
+  String diaryEnteredBy(String name) {
+    return 'von $name eingetragen';
+  }
+
+  @override
+  String funkiChoreAdded(String title) {
+    return 'Aufgabe: $title';
+  }
+
+  @override
+  String funkiChoreDone(String title) {
+    return 'Erledigt: $title';
+  }
+
+  @override
+  String get diarySomeone => 'jemandem';
 }

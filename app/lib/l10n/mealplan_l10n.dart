@@ -6,7 +6,7 @@ import 'core_l10n.dart';
 import 'generated/app_localizations.dart';
 import 'plan_l10n.dart';
 
-/// Wording for the meal plan, the shopping list and the household.
+/// Wording for what groups share: meals, shopping lists and chores.
 extension MealPlanL10n on AppLocalizations {
   String shopCategoryName(ShopCategory category) => switch (category) {
         ShopCategory.produce => shopProduce,
@@ -57,7 +57,49 @@ extension MealPlanL10n on AppLocalizations {
         if (contents.planned > 0) householdPlannedCount(contents.planned),
         if (contents.recipes > 0) householdRecipeCount(contents.recipes),
         if (contents.lists > 0) householdListCount(contents.lists),
+        if (contents.chores > 0) householdChoreCount(contents.chores),
       ].join(' · ');
+
+  String sharedThingName(SharedThing thing) => switch (thing) {
+        SharedThing.meals => sharedMeals,
+        SharedThing.shopping => sharedShopping,
+        SharedThing.chores => sharedChores,
+      };
+
+  String sharedThingSub(SharedThing thing) => switch (thing) {
+        SharedThing.meals => sharedMealsSub,
+        SharedThing.shopping => sharedShoppingSub,
+        SharedThing.chores => sharedChoresSub,
+      };
+
+  /// "Essensplan · Einkaufsliste", in the order the app has them.
+  String sharedThingsLabel(Set<SharedThing> things) => <String>[
+        for (final SharedThing t in SharedThing.values)
+          if (things.contains(t)) sharedThingName(t),
+      ].join(' · ');
+
+  /// What a group is called: its name, or who else is in it.
+  String groupLabel(Household group, String me) => group.name.isNotEmpty
+      ? group.name
+      : group.together
+          ? <String>[
+              for (final HouseholdMember m in group.members)
+                if (m.userId != me) m.displayName,
+            ].join(', ')
+          : groupJustMe;
+
+  /// "Jeden Montag", "Mo, Do", "Alle 3 Tage"; nothing for a one-off.
+  String? choreRepeatLabel(ChoreRepeat repeat) => switch (repeat) {
+        ChoreOnce() => null,
+        ChoreWeekly(:final Set<int> weekdays) when weekdays.length == 7 =>
+          choreDaily,
+        ChoreWeekly(:final Set<int> weekdays) when weekdays.length == 1 =>
+          cadenceWeekly(weekdayLong(weekdays.single)),
+        ChoreWeekly(:final Set<int> weekdays) =>
+          (weekdays.toList()..sort()).map(weekdayShort).join(', '),
+        ChoreEveryNDays(days: 1) => choreDaily,
+        ChoreEveryNDays(:final int days) => choreEveryNDays(days),
+      };
 
   /// "1,25 portions" — for the portion chips.
   String portionLabel(double portions) {

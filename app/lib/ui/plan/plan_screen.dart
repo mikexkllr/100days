@@ -8,6 +8,7 @@ import '../../data/app_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../state/providers.dart';
 import '../../theme/theme.dart';
+import '../chores/chores_view.dart';
 import '../mealplan/shopping_view.dart';
 import '../mealplan/week_plan_view.dart';
 import '../nutrition/nutrition_goals_screen.dart';
@@ -17,7 +18,8 @@ import 'workout_detail.dart';
 import '../mascot/flame_mascot.dart';
 
 /// What lies ahead: the training plan, the week of meals with the nutrition
-/// target it is portioned for, the shopping list, the abstinence milestones.
+/// target it is portioned for, the shopping list, the chores, the abstinence
+/// milestones.
 ///
 /// Every tab is something the user acts on — there is no tab of advice to
 /// read and nothing to do with. What was done is checked in under Today:
@@ -65,7 +67,7 @@ class PlanScreen extends ConsumerWidget {
                       ),
                     ),
             ),
-          // The household's meals and shopping: for everyone, whatever the
+          // The group's meals, shopping and chores: for everyone, whatever the
           // habits — a week of dinners helps a reading streak too. The
           // nutrition target sits on top of the meals it portions.
           _Tab(
@@ -87,6 +89,7 @@ class PlanScreen extends ConsumerWidget {
             ),
           ),
           _Tab(l10n.planTabShopping, const ShoppingView()),
+          _Tab(l10n.planTabChores, const ChoresView()),
           if (habits.any((Habit h) => h.kind == HabitKind.abstain))
             _Tab(l10n.planTabAbstinence, _AbstinenceTab(snapshot: snapshot)),
         ];

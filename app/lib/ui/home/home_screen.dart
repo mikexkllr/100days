@@ -11,7 +11,10 @@ import '../../l10n/l10n.dart';
 import '../../state/providers.dart';
 import '../../theme/fire.dart';
 import '../../theme/theme.dart';
+import '../../state/household_providers.dart';
 import '../celebration/day_complete.dart';
+import '../chores/chores_view.dart';
+import '../chores/today_chores.dart';
 import '../motion/rolling_number.dart';
 import '../nutrition/diary_view.dart';
 import '../plan/workout_detail.dart';
@@ -130,13 +133,37 @@ class _HomeBodyState extends ConsumerState<_HomeBody> {
     final bool coachTellsPressure =
         selectTone(snapshot.toCoachContext()) == CoachTone.socialPressure;
 
-    VoidCallback? diaryFor(Habit habit) =>
-        habit.category == HabitCategory.nutrition &&
-                snapshot.plan?.nutrition != null
-            ? () => Navigator.of(context).push<void>(MaterialPageRoute<void>(
-                  builder: (BuildContext context) => const DiaryScreen(),
-                ))
-            : null;
+    // Offline there may be none to see; the habit is then ticked by hand.
+    final List<DueChore> myChores = <DueChore>[
+      for (final GroupChores g
+          in ref.watch(choresOnDayProvider(today)).valueOrNull ??
+              const <GroupChores>[])
+        ...g.due.where((DueChore d) => d.mine),
+    ];
+
+    /// Where a habit is done that has a place of its own in the app.
+    Widget? placeOf(Habit habit) => switch (habit.category) {
+          HabitCategory.nutrition when snapshot.plan?.nutrition != null =>
+            const DiaryScreen(),
+          HabitCategory.household when myChores.isNotEmpty =>
+            const ChoresScreen(),
+          _ => null,
+        };
+
+    VoidCallback? diaryFor(Habit habit) {
+      final Widget? place = placeOf(habit);
+      return place == null
+          ? null
+          : () => Navigator.of(context).push<void>(MaterialPageRoute<void>(
+              builder: (BuildContext context) => place));
+    }
+
+    /// Whether ticking the row leads there instead: eating is closed in
+    /// the diary, and the household ticks itself with the last chore.
+    bool ticksThere(Habit habit) =>
+        habit.category == HabitCategory.household
+            ? myChores.any((DueChore d) => !d.done)
+            : diaryFor(habit) != null;
 
     Widget tile(Habit habit, {bool scheduled = true}) => Padding(
           key: _tileKeys.putIfAbsent(
@@ -151,21 +178,26 @@ class _HomeBodyState extends ConsumerState<_HomeBody> {
             scheduledToday: scheduled,
             xpGain: _xpGain[habit.id],
             celebration: _celebrations[habit.id] ?? 0,
-            // Eating is checked in where it is tracked: ticking the row
-            // opens the diary, and closing the day there is the tick.
             onCheckIn: (num value) =>
-                diaryFor(habit) != null ? diaryFor(habit)!() : _checkIn(habit, value),
+                ticksThere(habit) ? diaryFor(habit)!() : _checkIn(habit, value),
             onRelapse: () => _confirmRelapse(habit),
             onUndo: () => _undo(habit),
             onHoldFill: (double fill) => _holdFill.value = fill,
             // Opening the diary commits nothing: a tap is enough there.
-            tapToCheckIn: prefsTap || diaryFor(habit) != null,
+            tapToCheckIn: prefsTap || ticksThere(habit),
             // Eating is logged in the diary: the row leads there and says
             // where the day stands.
             onOpenDiary: diaryFor(habit),
+            diaryIcon: habit.category == HabitCategory.household
+                ? Icons.cleaning_services_outlined
+                : Icons.restaurant_menu,
             diaryLine: diaryFor(habit) == null
                 ? null
-                : l10n.homeDiaryLine(
+                : habit.category == HabitCategory.household
+                    ? l10n.choresProgress(
+                        myChores.where((DueChore d) => d.done).length,
+                        myChores.length)
+                    : l10n.homeDiaryLine(
                     snapshot.me.intakeOn(today).total.kcal.round(),
                     snapshot.plan!.nutrition!.kcal),
           ),
@@ -219,6 +251,7 @@ class _HomeBodyState extends ConsumerState<_HomeBody> {
             ),
             for (final Habit habit in otherHabits) tile(habit, scheduled: false),
           ],
+          TodayChores(day: today),
           // Funki, right under what there is to do today: what he has to
           // say about it, and the line to answer him.
           const Padding(

@@ -957,6 +957,7 @@ void main() {
         l10n.planTabTraining,
         l10n.planTabMeals,
         l10n.planTabShopping,
+        l10n.planTabChores,
         l10n.planTabAbstinence,
       ];
       for (final double scale in const <double>[1.0, 1.3, 2.0]) {

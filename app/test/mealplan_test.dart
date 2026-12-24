@@ -866,7 +866,7 @@ void main() {
             ..failStart = true;
       household = flaky;
       await pump(tester, const ShoppingView());
-      expect(find.text('Der Haushalt konnte nicht geladen werden.'), findsOneWidget);
+      expect(find.text('Deine Gruppen konnten nicht geladen werden.'), findsOneWidget);
 
       flaky.failStart = false;
       await tester.tap(find.byKey(const Key('household-retry')));
@@ -894,7 +894,7 @@ void main() {
       await tapShown(tester, const Key('cadence-weekday-1'));
       await tester.pumpAndSettle();
       expect(find.text('Jeden Montag'), findsOneWidget);
-      expect(find.text('Für den Haushalt gespeichert.'), findsOneWidget);
+      expect(find.text('Für die Gruppe gespeichert.'), findsOneWidget);
       expect((await household.household('home')).cadence,
           isA<WeeklyShopping>().having((WeeklyShopping c) => c.weekday, 'weekday', 1));
     });
@@ -913,7 +913,7 @@ void main() {
       await tapShown(tester, const Key('household-save-pantry'));
       await tester.pumpAndSettle();
       expect((await household.household('home')).pantry, <String>['Salz', 'Öl']);
-      expect(find.text('Für den Haushalt gespeichert.'), findsOneWidget);
+      expect(find.text('Für die Gruppe gespeichert.'), findsOneWidget);
       expect(save().onPressed, isNull);
     });
 
@@ -925,7 +925,7 @@ void main() {
 
       household.addMember(lena);
       await tester.pumpAndSettle();
-      expect(find.text('Lena'), findsOneWidget);
+      expect(find.widgetWithText(ListTile, 'Lena'), findsOneWidget);
       expect(find.widgetWithText(TextField, 'Reis'), findsOneWidget);
     });
 
@@ -936,7 +936,7 @@ void main() {
 
       await tester.tap(find.byKey(const Key('household-remove-lena')));
       await tester.pumpAndSettle();
-      expect(find.text('Lena aus dem Haushalt entfernen?'), findsOneWidget);
+      expect(find.text('Lena aus der Gruppe entfernen?'), findsOneWidget);
       await tester.tap(find.text('Abbrechen'));
       await tester.pumpAndSettle();
       expect((await household.household('home')).members, hasLength(2));
@@ -960,7 +960,7 @@ void main() {
       await tester.tap(find.byKey(const Key('household-leave-confirm')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Du hast den Haushalt verlassen.'), findsOneWidget);
+      expect(find.text('Du hast die Gruppe verlassen.'), findsOneWidget);
       expect(find.text('Lena'), findsNothing);
       // Alone again there is nothing to leave.
       expect(find.byKey(const Key('household-leave')), findsNothing);
@@ -971,7 +971,7 @@ void main() {
       await household.ensureHousehold();
       household.addMember(lena);
       await pump(tester, const WeekPlanView());
-      expect(find.text('Gemeinsamer Plan mit Lena'), findsOneWidget);
+      expect(find.text('Geteilt mit Lena'), findsOneWidget);
     });
 
     group('joining', () {
@@ -986,12 +986,14 @@ void main() {
         ],
         bool alreadyMember = false,
         bool fails = false,
+        Set<SharedThing>? shares,
       }) async {
         final _InviteHousehold invited =
             _InviteHousehold(userId: repository.userId, displayName: 'Mike')
               ..besides = besides
               ..alreadyMember = alreadyMember
-              ..failJoin = fails;
+              ..failJoin = fails
+              ..offers = shares ?? SharedThing.values.toSet();
         household = invited;
         await invited.ensureHousehold();
         await pump(tester, Consumer(
@@ -1023,8 +1025,8 @@ void main() {
 
         await tester.tap(find.byKey(const Key('join-confirm')));
         await tester.pumpAndSettle();
-        expect(invited.joinedBringing, isTrue);
-        expect(find.text('Du bist drin. Dein Plan ist mitgekommen.'), findsOneWidget);
+        expect(invited.joined, JoinChoice.bring);
+        expect(find.text('Du bist drin, und deine Sachen sind mitgekommen.'), findsOneWidget);
       });
 
       testWidgets('not bringing my plan deletes it, and the button says so',
@@ -1034,12 +1036,29 @@ void main() {
         await tester.tap(find.byKey(const Key('join-drop')));
         await tester.pumpAndSettle();
         expect(find.text('Beitreten'), findsNothing);
-        expect(find.text('Beitreten, meinen Plan löschen'), findsOneWidget);
+        expect(find.text('Beitreten, meins löschen'), findsOneWidget);
 
         await tester.tap(find.byKey(const Key('join-confirm')));
         await tester.pumpAndSettle();
-        expect(invited.joinedBringing, isFalse);
-        expect(find.text('Du bist drin. Der Plan ist jetzt geteilt.'), findsOneWidget);
+        expect(invited.joined, JoinChoice.drop);
+        expect(find.text('Du bist drin. Ab jetzt plant ihr zusammen.'), findsOneWidget);
+      });
+
+      testWidgets('what is mine can stay mine, next to the group',
+          (WidgetTester tester) async {
+        final _InviteHousehold invited = await open(tester);
+        await tester.tap(find.byKey(const Key('join-keep')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('join-confirm')));
+        await tester.pumpAndSettle();
+        expect(invited.joined, JoinChoice.keep);
+      });
+
+      testWidgets('only what the group shares is up for decision',
+          (WidgetTester tester) async {
+        await open(tester, shares: const <SharedThing>{SharedThing.shopping});
+        expect(within(const Key('join-theirs'), 'Einkaufsliste'), findsOneWidget);
+        expect(within(const Key('join-mine'), '1 Einkaufsliste'), findsOneWidget);
       });
 
       testWidgets('with nothing planned there is nothing to decide, or to lose',
@@ -1052,18 +1071,17 @@ void main() {
         expect(find.byKey(const Key('join-drop')), findsNothing);
         await tester.tap(find.byKey(const Key('join-confirm')));
         await tester.pumpAndSettle();
-        expect(invited.joinedBringing, isTrue);
-        expect(find.text('Du bist drin. Der Plan ist jetzt geteilt.'), findsOneWidget);
+        expect(invited.joined, JoinChoice.bring);
+        expect(find.text('Du bist drin. Ab jetzt plant ihr zusammen.'), findsOneWidget);
       });
 
-      testWidgets('a household shared with others is left, and says with whom',
+      testWidgets('a group shared with others stays, and says so',
           (WidgetTester tester) async {
         await open(tester, besides: const <OtherHousehold>[
           OtherHousehold(id: 'home', otherNames: <String>['🐻 Tom'], contents: mine),
         ]);
 
-        expect(find.byKey(const Key('join-leaves')), findsOneWidget);
-        expect(find.textContaining('den Haushalt mit 🐻 Tom'), findsOneWidget);
+        expect(find.byKey(const Key('join-others-stay')), findsOneWidget);
         // Their plan is not mine to take along.
         expect(find.byKey(const Key('join-bring')), findsNothing);
       });
@@ -1072,7 +1090,7 @@ void main() {
         final _InviteHousehold invited = await open(tester);
         await tester.tap(find.text('Abbrechen'));
         await tester.pumpAndSettle();
-        expect(invited.joinedBringing, isNull);
+        expect(invited.joined, isNull);
         expect(find.byKey(const Key('join-confirm')), findsNothing);
       });
 
@@ -1086,15 +1104,15 @@ void main() {
         invited.failJoin = false;
         await tester.tap(find.byKey(const Key('join-confirm')));
         await tester.pumpAndSettle();
-        expect(invited.joinedBringing, isTrue);
+        expect(invited.joined, JoinChoice.bring);
       });
 
       testWidgets('a household I am in already is not joined again',
           (WidgetTester tester) async {
         final _InviteHousehold invited = await open(tester, alreadyMember: true);
-        expect(find.text('In diesem Haushalt bist du schon.'), findsOneWidget);
+        expect(find.text('In dieser Gruppe bist du schon.'), findsOneWidget);
         expect(find.byKey(const Key('join-confirm')), findsNothing);
-        expect(invited.joinedBringing, isNull);
+        expect(invited.joined, isNull);
       });
 
       testWidgets('my targets can be shared while joining',
@@ -1140,18 +1158,18 @@ void main() {
         return invited;
       }
 
-      testWidgets('waits on the plan and on the household, and can be fetched',
+      testWidgets('waits on the screen of the group, and can be fetched',
           (WidgetTester tester) async {
         final _InviteHousehold invited =
-            await leftBehind(tester, const WeekPlanView());
-        expect(find.text('Dein eigener Plan wartet noch'), findsOneWidget);
+            await leftBehind(tester, const HouseholdScreen());
+        expect(find.text('Du hast noch Eigenes'), findsOneWidget);
         expect(find.text('5 Gerichte geplant · 11 Rezepte · 1 Einkaufsliste'),
             findsOneWidget);
 
         await tester.tap(find.byKey(const Key('leftover-bring')));
         await tester.pumpAndSettle();
         expect(invited.settledBringing, isTrue);
-        expect(find.text('Dein Plan ist jetzt im Haushalt.'), findsOneWidget);
+        expect(find.text('Ist jetzt in der Gruppe.'), findsOneWidget);
         expect(find.byKey(const Key('household-leftover')), findsNothing);
       });
 
@@ -1161,7 +1179,7 @@ void main() {
 
         await tester.tap(find.byKey(const Key('leftover-drop')));
         await tester.pumpAndSettle();
-        expect(find.text('Deinen eigenen Plan löschen?'), findsOneWidget);
+        expect(find.text('Dein Eigenes löschen?'), findsOneWidget);
         await tester.tap(find.text('Abbrechen'));
         await tester.pumpAndSettle();
         expect(invited.settledBringing, isNull);
@@ -1171,7 +1189,7 @@ void main() {
         await tester.tap(find.byKey(const Key('leftover-drop-confirm')));
         await tester.pumpAndSettle();
         expect(invited.settledBringing, isFalse);
-        expect(find.text('Dein eigener Plan ist gelöscht.'), findsOneWidget);
+        expect(find.text('Gelöscht.'), findsOneWidget);
         expect(find.byKey(const Key('household-leftover')), findsNothing);
       });
 
@@ -1277,7 +1295,8 @@ class _InviteHousehold extends MemoryHouseholdBackend {
   bool failJoin = false;
 
   /// How the user joined, or null while they have not.
-  bool? joinedBringing;
+  JoinChoice? joined;
+  Set<SharedThing> offers = SharedThing.values.toSet();
 
   /// How what was left behind got settled, or null while it has not.
   bool? settledBringing;
@@ -1290,6 +1309,7 @@ class _InviteHousehold extends MemoryHouseholdBackend {
         memberNames: const <String>['🦊 Lena'],
         contents: const HouseholdContents(planned: 1, recipes: 1),
         alreadyMember: alreadyMember,
+        shares: offers,
       );
 
   @override
@@ -1297,14 +1317,15 @@ class _InviteHousehold extends MemoryHouseholdBackend {
       settledBringing == null ? besides : const <OtherHousehold>[];
 
   @override
-  Future<String> join(String code, {required bool bring}) async {
+  Future<String> join(String code, {required JoinChoice mine}) async {
     if (failJoin) throw StateError('offline');
-    joinedBringing = bring;
+    joined = mine;
     return 'home';
   }
 
   @override
-  Future<void> settle(String householdId, {required bool bring}) async {
+  Future<void> merge(String fromId, String intoId,
+      {required bool bring}) async {
     settledBringing = bring;
   }
 }

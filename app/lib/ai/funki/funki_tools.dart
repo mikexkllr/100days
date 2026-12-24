@@ -157,7 +157,12 @@ class FunkiToolbox {
   AppController get _app => _c.read(appStateProvider.notifier);
   HouseholdBackend get _backend => _c.read(householdBackendProvider);
   HouseholdActions get _actions => _c.read(householdActionsProvider);
-  Future<String> get _householdId => _c.read(householdIdProvider.future);
+  Future<String> get _mealsId =>
+      _c.read(householdIdProvider(SharedThing.meals).future);
+  Future<String> get _shoppingId =>
+      _c.read(householdIdProvider(SharedThing.shopping).future);
+  Future<String> get _choresId =>
+      _c.read(householdIdProvider(SharedThing.chores).future);
   String get _me => _c.read(repositoryProvider).userId;
 
   List<Tool> get tools => <Tool>[
@@ -312,6 +317,40 @@ class FunkiToolbox {
           'Makes the shopping list for the next trip from the planned meals, '
               'or tops up the one already open.',
           (_) => _listFromPlan(),
+        ),
+        _tool(
+          'get_chores',
+          'The chores due on a day (default: today) in every group of the '
+              "user's: id, title, whether it is theirs to do, and whether it "
+              'is done.',
+          _chores,
+          input: S.object(properties: <String, Schema>{
+            'day': S.string(description: 'YYYY-MM-DD'),
+          }),
+        ),
+        _tool(
+          'add_chore',
+          'Plans a chore for the group: once on a day (default: today), or '
+              'every week on weekdays (1 = Monday … 7 = Sunday).',
+          _addChore,
+          input: S.object(
+            properties: <String, Schema>{
+              'title': S.string(),
+              'day': S.string(description: 'YYYY-MM-DD'),
+              'weekdays': S.list(items: S.integer()),
+            },
+            required: <String>['title'],
+          ),
+        ),
+        _tool(
+          'complete_chore',
+          'Ticks a chore off for today, by the id get_chores gives. Only '
+              'when the user says it is done.',
+          _completeChore,
+          input: S.object(
+            properties: <String, Schema>{'chore_id': S.string()},
+            required: <String>['chore_id'],
+          ),
         ),
         _tool(
           'get_training',
@@ -522,7 +561,7 @@ class FunkiToolbox {
   Future<List<Map<String, Object?>>> _plannedNotEaten(
       DayKey day, DayIntake intake) async {
     try {
-      final String id = await _householdId;
+      final String id = await _mealsId;
       final Map<String, Recipe> recipes = await _backend.recipes(id);
       return <Map<String, Object?>>[
         for (final PlanEntry e in await _backend.plan(id, day, day))
@@ -610,7 +649,7 @@ class FunkiToolbox {
     final DayKey day = _day(input['day'], focus.day);
     if (day.isAfter(s.today)) return 'That day has not come yet.';
     final MealSlotKind slot = _slot(input['slot']);
-    final String id = await _householdId;
+    final String id = await _mealsId;
     final Map<String, Recipe> recipes = await _backend.recipes(id);
     final DayIntake intake = s.me.intakeOn(day);
     for (final PlanEntry e in await _backend.plan(id, day, day)) {
@@ -640,7 +679,7 @@ class FunkiToolbox {
 
   Future<Map<String, Object?>> _plan(Map<String, dynamic> input) async {
     final DayKey start = _day(input['week_start'], focus.weekStart).weekStart;
-    final String id = await _householdId;
+    final String id = await _mealsId;
     final Household household = await _backend.household(id);
     final List<PlanEntry> entries = await _backend.plan(id, start, start.addDays(6));
     final Map<String, Recipe> recipes = await _backend.recipes(id);
@@ -664,7 +703,7 @@ class FunkiToolbox {
   Future<Object?> _recipe(Map<String, dynamic> input) async {
     final DayKey day = _day(input['day'], focus.day);
     final MealSlotKind slot = _slot(input['slot']);
-    final String id = await _householdId;
+    final String id = await _mealsId;
     final Household household = await _backend.household(id);
     final Map<String, Recipe> recipes = await _backend.recipes(id);
     for (final PlanEntry e in await _backend.plan(id, day, day)) {
@@ -707,7 +746,7 @@ class FunkiToolbox {
           'an amount in g, ml or pieces.';
     }
     final ProposedMeal meal = parsed.single;
-    final String id = await _householdId;
+    final String id = await _mealsId;
     final List<PlanEntry> before = (await _backend.plan(id, day, day))
         .where((PlanEntry e) => e.slot == meal.slot)
         .toList();
@@ -731,7 +770,7 @@ class FunkiToolbox {
   Future<String> _removeMeal(Map<String, dynamic> input) async {
     final DayKey day = _day(input['day'], focus.day);
     final MealSlotKind slot = _slot(input['slot']);
-    final String id = await _householdId;
+    final String id = await _mealsId;
     final List<PlanEntry> removed = (await _backend.plan(id, day, day))
         .where((PlanEntry e) => e.slot == slot)
         .toList();
@@ -753,7 +792,7 @@ class FunkiToolbox {
   // ── The shopping list ───────────────────────────────────────────────
 
   Future<ShoppingListInfo?> _currentList() async {
-    final List<ShoppingListInfo> open = await _backend.openLists(await _householdId);
+    final List<ShoppingListInfo> open = await _backend.openLists(await _shoppingId);
     return open.isEmpty ? null : open.first;
   }
 
@@ -821,6 +860,62 @@ class FunkiToolbox {
     }));
     return 'The list for ${made.list.period} was open already; added '
         '${made.added.length} missing lines to it.';
+  }
+
+  // ── Chores ──────────────────────────────────────────────────────────
+
+  Future<List<Map<String, Object?>>> _chores(Map<String, dynamic> input) async {
+    final DayKey day = _day(input['day'], DayKey.today());
+    return <Map<String, Object?>>[
+      for (final GroupChores g
+          in await _c.read(choresOnDayProvider(day).future))
+        for (final DueChore d in g.due)
+          <String, Object?>{
+            'id': d.chore.id,
+            'title': d.chore.title,
+            'group': l10n.groupLabel(g.group, _me),
+            'mine': d.mine,
+            'done': d.done,
+            if (d.tick?.by case final String by)
+              'done_by': g.group.member(by)?.displayName,
+          },
+    ];
+  }
+
+  Future<String> _addChore(Map<String, dynamic> input) async {
+    final String title = '${input['title'] ?? ''}'.trim();
+    if (title.isEmpty) return 'No title given.';
+    final Set<int> weekdays = <int>{
+      for (final Object? d in (input['weekdays'] as List?) ?? const <Object?>[])
+        if (d is num && d >= 1 && d <= 7) d.toInt(),
+    };
+    final Chore chore = Chore(
+      id: newEventId(),
+      title: title,
+      emoji: '✅',
+      start: _day(input['day'], DayKey.today()),
+      repeat: weekdays.isEmpty ? const ChoreOnce() : ChoreWeekly(weekdays),
+    );
+    await _actions.saveChore(await _choresId, chore);
+    record(FunkiChange(l10n.funkiChoreAdded(title),
+        () => _actions.removeChore(chore.id)));
+    return 'Added "$title".';
+  }
+
+  Future<String> _completeChore(Map<String, dynamic> input) async {
+    final DayKey today = DayKey.today();
+    for (final GroupChores g
+        in await _c.read(choresOnDayProvider(today).future)) {
+      for (final DueChore d in g.due) {
+        if (d.chore.id != input['chore_id']) continue;
+        if (d.done) return '"${d.chore.title}" is done already.';
+        await _actions.setChoreDone(g.group.id, d, done: true);
+        record(FunkiChange(l10n.funkiChoreDone(d.chore.title),
+            () => _actions.setChoreDone(g.group.id, d, done: false)));
+        return 'Ticked off "${d.chore.title}".';
+      }
+    }
+    return 'No such chore today. get_chores has the ids.';
   }
 
   // ── Training and friends ────────────────────────────────────────────

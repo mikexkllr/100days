@@ -9,15 +9,77 @@ import '../../state/providers.dart';
 import '../../theme/theme.dart';
 import '../widgets/app_card.dart';
 
-/// Joining a household, and what becomes of the plan the joiner had.
+/// Joining a group, and what becomes of what the joiner has on their own.
 ///
-/// A person is in one household and a household has one plan. So before
-/// anyone joins, the sheet puts both plans side by side: the one they will
-/// share from now on, which stays as it is, and their own, which comes along
-/// or is deleted — their choice, made here, with nothing left hidden.
+/// Before anyone joins, the sheet puts both side by side: what they will
+/// share from now on, which stays as it is, and what they have alone, which
+/// comes along, stays theirs or is deleted — their choice, made here, with
+/// nothing left hidden. Groups they already share with others are not
+/// touched: a person can be in several.
 
-/// Looks up whose household [code] is for, shows what joining does, and
-/// joins once the user has said what to do with their own plan.
+/// Asks for a code, then joins with it (see [joinHouseholdFlow]).
+Future<void> joinWithCode(BuildContext context, WidgetRef ref) async {
+  final String? entered = await showDialog<String>(
+    context: context,
+    builder: (BuildContext context) => const _CodeDialog(),
+  );
+  if (entered == null || entered.trim().isEmpty || !context.mounted) return;
+  await joinHouseholdFlow(context, ref, entered);
+}
+
+class _CodeDialog extends StatefulWidget {
+  const _CodeDialog();
+
+  @override
+  State<_CodeDialog> createState() => _CodeDialogState();
+}
+
+class _CodeDialogState extends State<_CodeDialog> {
+  final TextEditingController _code = TextEditingController();
+
+  @override
+  void dispose() {
+    _code.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    return AlertDialog(
+      title: Text(l10n.householdJoin),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(l10n.householdJoinCodeBody),
+          const SizedBox(height: AppSpacing.sm),
+          TextField(
+            key: const Key('household-join-code'),
+            controller: _code,
+            autofocus: true,
+            textCapitalization: TextCapitalization.characters,
+            decoration: InputDecoration(hintText: l10n.inviteCodeHint),
+          ),
+        ],
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.actionCancel),
+        ),
+        FilledButton(
+          key: const Key('household-join-next'),
+          onPressed: () => Navigator.of(context).pop(_code.text),
+          child: Text(l10n.actionNext),
+        ),
+      ],
+    );
+  }
+}
+
+/// Looks up whose group [code] is for, shows what joining does, and joins
+/// once the user has said what to do with what is only theirs.
 Future<void> joinHouseholdFlow(BuildContext context, WidgetRef ref, String code) async {
   final AppLocalizations l10n = context.l10n;
   final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
@@ -43,12 +105,12 @@ Future<void> joinHouseholdFlow(BuildContext context, WidgetRef ref, String code)
   }
   if (!context.mounted) return;
   final HouseholdInvitePreview found = preview;
-  final List<OtherHousehold> leaving = mine;
+  final List<OtherHousehold> now = mine;
   final bool? brought = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
     builder: (BuildContext context) =>
-        _JoinSheet(code: code, preview: found, mine: leaving),
+        _JoinSheet(code: code, preview: found, mine: now),
   );
   if (brought == null) return;
   messenger.showSnackBar(SnackBar(
@@ -61,8 +123,7 @@ class _JoinSheet extends ConsumerStatefulWidget {
   final String code;
   final HouseholdInvitePreview preview;
 
-  /// The households the user is in now, all of which joining takes them
-  /// out of.
+  /// The groups the user is in now.
   final List<OtherHousehold> mine;
 
   @override
@@ -71,34 +132,34 @@ class _JoinSheet extends ConsumerStatefulWidget {
 
 class _JoinSheetState extends ConsumerState<_JoinSheet> {
   /// Nothing is deleted unless the user picks that.
-  bool _bring = true;
+  JoinChoice _mine = JoinChoice.bring;
   late bool _share = _sharesNow;
   bool _joining = false;
   bool _failed = false;
 
-  /// What the user planned alone: theirs to bring or delete.
+  /// What the user has alone of the things this group shares: theirs to
+  /// bring, keep or delete. The rest is not up for decision — it stays.
   HouseholdContents get _own => widget.mine
       .where((OtherHousehold h) => h.alone)
       .fold(const HouseholdContents(),
-          (HouseholdContents sum, OtherHousehold h) => sum + h.contents);
+          (HouseholdContents sum, OtherHousehold h) => sum + h.contents)
+      .only(widget.preview.shares);
 
-  /// Everyone the user plans with now and will not after joining.
-  List<String> get _leaving => <String>[
-        for (final OtherHousehold h in widget.mine) ...h.otherNames,
-      ];
+  bool get _inOthers => widget.mine.any((OtherHousehold h) => !h.alone);
 
-  /// Whoever shares their targets where they are now is asked to keep
-  /// doing so; whoever does not is not signed up for it by a default.
-  bool get _sharesNow =>
-      ref
-          .read(householdProvider)
-          .valueOrNull
-          ?.member(ref.read(repositoryProvider).userId)
-          ?.shareTargets ??
-      false;
+  bool get _meals => widget.preview.shares.contains(SharedThing.meals);
+
+  /// Whoever shares their targets somewhere now is asked to keep doing so;
+  /// whoever does not is not signed up for it by a default.
+  bool get _sharesNow {
+    final String me = ref.read(repositoryProvider).userId;
+    return (ref.read(myGroupsProvider).valueOrNull ?? const <Household>[])
+        .any((Household h) => h.member(me)?.shareTargets ?? false);
+  }
 
   Future<void> _join() async {
-    final bool bring = _bring || _own.isEmpty;
+    // With nothing to decide about, the empty group is folded away.
+    final JoinChoice mine = _own.isEmpty ? JoinChoice.bring : _mine;
     setState(() {
       _joining = true;
       _failed = false;
@@ -106,8 +167,10 @@ class _JoinSheetState extends ConsumerState<_JoinSheet> {
     try {
       await ref
           .read(householdActionsProvider)
-          .join(widget.code, bring: bring, shareTargets: _share);
-      if (mounted) Navigator.of(context).pop(bring && !_own.isEmpty);
+          .join(widget.code, mine: mine, shareTargets: _meals && _share);
+      if (mounted) {
+        Navigator.of(context).pop(mine == JoinChoice.bring && !_own.isEmpty);
+      }
     } on Object {
       if (mounted) {
         setState(() {
@@ -124,11 +187,11 @@ class _JoinSheetState extends ConsumerState<_JoinSheet> {
     final TextTheme text = Theme.of(context).textTheme;
     final HouseholdInvitePreview preview = widget.preview;
     final HouseholdContents own = _own;
-    final List<String> leaving = _leaving;
+    final HouseholdContents theirs = preview.contents.only(preview.shares);
     final NutritionPlan? plan =
         ref.watch(appStateProvider).valueOrNull?.plan?.nutrition;
     final String who = preview.memberNames.join(', ');
-    final bool deletes = !_bring && !own.isEmpty;
+    final bool deletes = _mine == JoinChoice.drop && !own.isEmpty;
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -159,10 +222,15 @@ class _JoinSheetState extends ConsumerState<_JoinSheet> {
                         style: text.bodyMedium
                             ?.copyWith(color: AppColors.textSecondary)),
                   Text(
-                    preview.contents.isEmpty
-                        ? l10n.householdJoinTheirsEmpty
-                        : l10n.householdContentsLabel(preview.contents),
+                    l10n.sharedThingsLabel(preview.shares),
+                    key: const Key('join-shares'),
                     style: text.titleMedium,
+                  ),
+                  Text(
+                    theirs.isEmpty
+                        ? l10n.householdJoinTheirsEmpty
+                        : l10n.householdContentsLabel(theirs),
+                    style: text.bodyMedium,
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(l10n.householdJoinTheirsNote,
@@ -179,27 +247,36 @@ class _JoinSheetState extends ConsumerState<_JoinSheet> {
                 children: <Widget>[
                   _Label(l10n.householdJoinMine),
                   const SizedBox(height: AppSpacing.xs),
-                  if (own.isEmpty && leaving.isEmpty)
+                  if (own.isEmpty)
                     Text(l10n.householdJoinMineNothing, style: text.bodyMedium),
                   if (!own.isEmpty) ...<Widget>[
                     Text(l10n.householdContentsLabel(own), style: text.titleMedium),
-                    RadioGroup<bool>(
-                      groupValue: _bring,
-                      onChanged: (bool? bring) {
-                        if (!_joining) setState(() => _bring = bring ?? true);
+                    RadioGroup<JoinChoice>(
+                      groupValue: _mine,
+                      onChanged: (JoinChoice? mine) {
+                        if (!_joining && mine != null) {
+                          setState(() => _mine = mine);
+                        }
                       },
                       child: Column(
                         children: <Widget>[
-                          RadioListTile<bool>(
+                          RadioListTile<JoinChoice>(
                             key: const Key('join-bring'),
-                            value: true,
+                            value: JoinChoice.bring,
                             contentPadding: EdgeInsets.zero,
                             title: Text(l10n.householdJoinBring),
                             subtitle: Text(l10n.householdJoinBringSub),
                           ),
-                          RadioListTile<bool>(
+                          RadioListTile<JoinChoice>(
+                            key: const Key('join-keep'),
+                            value: JoinChoice.keep,
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(l10n.householdJoinKeep),
+                            subtitle: Text(l10n.householdJoinKeepSub),
+                          ),
+                          RadioListTile<JoinChoice>(
                             key: const Key('join-drop'),
-                            value: false,
+                            value: JoinChoice.drop,
                             contentPadding: EdgeInsets.zero,
                             title: Text(l10n.householdJoinDrop),
                             subtitle: Text(l10n.householdJoinDropSub),
@@ -208,19 +285,20 @@ class _JoinSheetState extends ConsumerState<_JoinSheet> {
                       ),
                     ),
                   ],
-                  if (leaving.isNotEmpty)
+                  if (_inOthers)
                     Padding(
-                      padding: EdgeInsets.only(top: own.isEmpty ? 0 : AppSpacing.xs),
+                      padding: const EdgeInsets.only(top: AppSpacing.xs),
                       child: Text(
-                        l10n.householdJoinLeaves(leaving.join(', ')),
-                        key: const Key('join-leaves'),
-                        style: text.bodyMedium,
+                        l10n.householdJoinOthersStay,
+                        key: const Key('join-others-stay'),
+                        style: text.bodySmall
+                            ?.copyWith(color: AppColors.textSecondary),
                       ),
                     ),
                 ],
               ),
             ),
-            if (plan != null)
+            if (plan != null && _meals)
               SwitchListTile(
                 key: const Key('join-share-targets'),
                 contentPadding:
@@ -284,12 +362,14 @@ class _Label extends StatelessWidget {
       );
 }
 
-/// What someone planned alone before they joined, when the app joined
-/// without asking: it stayed in a household of one that nothing shows any
-/// more. Offers to bring it into the household they are in, or to delete
-/// it. Nothing for everyone else.
+/// What the user has alone, in a group of one, that this group shares too:
+/// kept when they joined, or left there by an older app. Offers to bring it
+/// over or to delete it. Nothing for everyone else.
 class HouseholdLeftoverCard extends ConsumerStatefulWidget {
-  const HouseholdLeftoverCard({super.key});
+  const HouseholdLeftoverCard({super.key, required this.group});
+
+  /// The group on screen, where it would go.
+  final Household group;
 
   @override
   ConsumerState<HouseholdLeftoverCard> createState() => _HouseholdLeftoverCardState();
@@ -298,12 +378,21 @@ class HouseholdLeftoverCard extends ConsumerStatefulWidget {
 class _HouseholdLeftoverCardState extends ConsumerState<HouseholdLeftoverCard> {
   bool _working = false;
 
+  List<OtherHousehold> _own(List<OtherHousehold> others) => <OtherHousehold>[
+        for (final OtherHousehold h in others)
+          if (h.alone && !h.contents.only(widget.group.shares).isEmpty) h,
+      ];
+
   Future<void> _settle({required bool bring}) async {
     final AppLocalizations l10n = context.l10n;
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     setState(() => _working = true);
     try {
-      await ref.read(householdActionsProvider).settle(bring: bring);
+      final HouseholdActions actions = ref.read(householdActionsProvider);
+      for (final OtherHousehold h in _own(
+          await ref.read(groupsBesidesProvider(widget.group.id).future))) {
+        await actions.merge(h.id, widget.group.id, bring: bring);
+      }
       messenger.showSnackBar(SnackBar(
           content: Text(bring
               ? l10n.householdLeftoverBrought
@@ -344,12 +433,12 @@ class _HouseholdLeftoverCardState extends ConsumerState<HouseholdLeftoverCard> {
     final AppLocalizations l10n = context.l10n;
     final TextTheme text = Theme.of(context).textTheme;
     // Offline, or a server that cannot say: then there is nothing to offer.
-    final List<OtherHousehold> others =
-        ref.watch(otherHouseholdsProvider).valueOrNull ?? const <OtherHousehold>[];
-    final HouseholdContents own = others
-        .where((OtherHousehold h) => h.alone)
+    final HouseholdContents own = _own(
+            ref.watch(groupsBesidesProvider(widget.group.id)).valueOrNull ??
+                const <OtherHousehold>[])
         .fold(const HouseholdContents(),
-            (HouseholdContents sum, OtherHousehold h) => sum + h.contents);
+            (HouseholdContents sum, OtherHousehold h) => sum + h.contents)
+        .only(widget.group.shares);
     if (own.isEmpty) return const SizedBox.shrink();
     final String contents = l10n.householdContentsLabel(own);
 
@@ -357,7 +446,6 @@ class _HouseholdLeftoverCardState extends ConsumerState<HouseholdLeftoverCard> {
       padding: const EdgeInsets.only(top: AppSpacing.sm),
       child: AppCard(
         key: const Key('household-leftover'),
-        color: AppColors.attention,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[

@@ -6,11 +6,13 @@ import 'package:hundred_core/hundred_core.dart';
 
 import '../../ai/funki/funki.dart';
 import '../../data/app_repository.dart';
+import '../../data/household_backend.dart';
 import '../../l10n/l10n.dart';
 import '../../state/household_providers.dart';
 import '../../state/providers.dart';
 import '../../theme/theme.dart';
 import '../funki/funki_widgets.dart';
+import '../mealplan/recipe_sheet.dart';
 import 'food_compose.dart';
 import '../widgets/app_card.dart';
 import 'add_food_screen.dart';
@@ -159,6 +161,15 @@ class _NutritionDiaryViewState extends ConsumerState<NutritionDiaryView> {
             const <PlanEntry>[];
     final Map<String, Recipe> recipes =
         ref.watch(recipesProvider).valueOrNull ?? const <String, Recipe>{};
+    final List<Household> groups =
+        ref.watch(myGroupsProvider).valueOrNull ?? const <Household>[];
+    // Someone who has left since is still the one who entered it.
+    String nameOf(String userId) =>
+        groups
+            .map((Household h) => h.member(userId)?.displayName)
+            .nonNulls
+            .firstOrNull ??
+        l10n.diarySomeone;
     List<(PlanEntry, Recipe)> plannedFor(MealSlotKind slot) =>
         <(PlanEntry, Recipe)>[
           for (final PlanEntry entry in week)
@@ -230,6 +241,7 @@ class _NutritionDiaryViewState extends ConsumerState<NutritionDiaryView> {
             intake: intake,
             planned: plannedFor(slot.kind),
             me: me,
+            nameOf: nameOf,
             onRemove: _remove,
             onEdit: _edit,
           ),
@@ -401,6 +413,7 @@ class _MealCard extends StatelessWidget {
     required this.intake,
     required this.planned,
     required this.me,
+    required this.nameOf,
     required this.onRemove,
     required this.onEdit,
   });
@@ -412,6 +425,9 @@ class _MealCard extends StatelessWidget {
   /// What the household planned for this meal and the user has not logged.
   final List<(PlanEntry, Recipe)> planned;
   final String me;
+
+  /// Who entered a line that is not the user's own.
+  final String Function(String userId) nameOf;
   final void Function(FoodEntry entry) onRemove;
   final void Function(FoodEntry entry) onEdit;
 
@@ -491,7 +507,7 @@ class _MealCard extends StatelessWidget {
                   title: Text(entry.name),
                   subtitle: Text(
                     '${entry.grams > 0 ? '${entry.grams.round()} g · ' : ''}'
-                    '${l10n.foodSourceLabel(entry.source)}',
+                    '${entry.by == null ? l10n.foodSourceLabel(entry.source) : l10n.diaryEnteredBy(nameOf(entry.by!))}',
                   ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -573,17 +589,23 @@ class _PlannedMealState extends ConsumerState<_PlannedMeal> {
               const Icon(Icons.event_note_outlined,
                   size: 18, color: AppColors.social),
               const SizedBox(width: AppSpacing.sm + 2),
+              // The meal itself: with who ate along, to enter it for them.
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(widget.recipe.title, style: text.bodyMedium),
-                    Text(
-                      l10n.diaryPlanned(widget.kcal),
-                      style: text.bodySmall
-                          ?.copyWith(color: AppColors.textTertiary),
-                    ),
-                  ],
+                child: InkWell(
+                  key: Key('planned-${widget.entry.slot.name}'),
+                  onTap: () => showRecipeSheet(
+                      context, ref, widget.entry, widget.recipe),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(widget.recipe.title, style: text.bodyMedium),
+                      Text(
+                        l10n.diaryPlanned(widget.kcal),
+                        style: text.bodySmall
+                            ?.copyWith(color: AppColors.textTertiary),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               TextButton.icon(

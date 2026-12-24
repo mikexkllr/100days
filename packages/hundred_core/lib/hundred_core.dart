@@ -27,6 +27,8 @@ export 'src/domain/workout_log.dart';
 export 'src/feed/event.dart';
 export 'src/feed/feed_store.dart';
 export 'src/feed/feed_writer.dart';
+export 'src/groups/chore.dart';
+export 'src/groups/shared_thing.dart';
 export 'src/mealplan/cadence.dart';
 export 'src/mealplan/meal_plan.dart';
 export 'src/mealplan/planner.dart';

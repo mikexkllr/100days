@@ -30,7 +30,7 @@ class CheckIn {
   }) =>
       CheckIn(
         habitId: payload['habitId'] as String,
-        category: HabitCategory.values.byName(payload['category'] as String),
+        category: HabitCategory.fromWire(payload),
         day: DayKey.parse(payload['day'] as String),
         value: payload['value'] as num,
         loggedAt: loggedAt,
@@ -76,7 +76,7 @@ class CheckIn {
 
   Map<String, dynamic> toPayload() => <String, dynamic>{
         'habitId': habitId,
-        'category': category.name,
+        ...category.toWire(),
         'day': day.toString(),
         'value': value,
         if (note != null) 'note': note,

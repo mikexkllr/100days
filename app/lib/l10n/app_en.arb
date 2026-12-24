@@ -1423,10 +1423,10 @@
   "householdDietHint": "e.g. vegetarian",
   "householdDislikes": "Does not like",
   "householdInviteShort": "Invite",
-  "householdInviteTitle": "Invite to the household",
-  "householdJoin": "Join a household",
+  "householdInviteTitle": "Invite to the group",
+  "householdJoin": "Join a group",
   "householdJoinAction": "Join",
-  "householdJoinBody": "You will share the meal plan and the shopping list. Your diary stays private; your targets only if you choose to share them.",
+  "householdJoinBody": "From then on you all see and change the same. Your diary stays private; your targets only go along if you share them.",
   "householdJoinTitle": "Join {name}?",
   "@householdJoinTitle": {
     "placeholders": {
@@ -1435,17 +1435,17 @@
       }
     }
   },
-  "householdJoined": "You are in. The plan is now shared.",
-  "householdJustYou": "Just you — invite someone to plan together",
+  "householdJoined": "You are in. From now on you plan together.",
+  "householdJustYou": "Just you — invite someone to share this",
   "householdListHint": "comma-separated",
   "householdMeSub": "So whoever plans can size your portions and skip what you do not eat.",
-  "householdMeTitle": "You in the household",
-  "householdMembersTitle": "Who cooks and shops together",
+  "householdMeTitle": "You in this group",
+  "householdMembersTitle": "Who is in it",
   "householdNoTarget": "Targets private — one portion each",
   "householdPantry": "Usually at home",
   "householdPantryHint": "salt, oil, pepper — left off generated lists",
-  "householdSaved": "Saved for the household.",
-  "householdShareTargets": "Share my targets with the household",
+  "householdSaved": "Saved for the group.",
+  "householdShareTargets": "Share my targets with the group",
   "householdShareTargetsNoPlan": "Turn on the nutrition plan first to have targets to share.",
   "householdShareTargetsSub": "{kcal} kcal and {protein} g protein a day — only these two numbers.",
   "@householdShareTargetsSub": {
@@ -1458,7 +1458,7 @@
       }
     }
   },
-  "householdShareText": "Plan our meals with me in 100 Days: {link} (or enter the household code {code})",
+  "householdShareText": "Let's plan together in 100 Days: {link} (or enter the code {code})",
   "@householdShareText": {
     "placeholders": {
       "link": {
@@ -1478,7 +1478,6 @@
     }
   },
   "householdShoppingTitle": "When you shop",
-  "householdTitle": "Household",
   "householdYou": "{name} (you)",
   "@householdYou": {
     "placeholders": {
@@ -3635,14 +3634,14 @@
   "foodPhotoNoGallery": "No access to your photos. Allow it for 100 Days in your phone's settings, or take a new photo.",
   "foodPhotoPickFailed": "The camera or the gallery could not be opened. Try again, or describe the meal.",
   "foodPhotoUnreadable": "This photo cannot be read — some HEIC photos cannot. Take a new one, or pick a JPEG.",
-  "householdLeave": "Leave household",
-  "householdLeaveBody": "The plan, the recipes and the lists stay with the others. You start over with a household of your own and can be invited back any time.",
-  "householdLeaveFailed": "Could not leave the household. Check your connection and try again.",
-  "householdLeaveTitle": "Leave the household?",
-  "householdLeft": "You left the household.",
-  "householdLoadFailed": "The household could not be loaded.",
-  "householdRemoveBody": "They will no longer see the plan and the list. With an invite they can join again.",
-  "householdRemoveTitle": "Remove {name} from the household?",
+  "householdLeave": "Leave group",
+  "householdLeaveBody": "What you planned together stays with the others. You can be invited back any time.",
+  "householdLeaveFailed": "Could not leave the group. Check your connection and try again.",
+  "householdLeaveTitle": "Leave the group?",
+  "householdLeft": "You left the group.",
+  "householdLoadFailed": "Your groups could not be loaded.",
+  "householdRemoveBody": "They will no longer see what you share here. With an invite they can join again.",
+  "householdRemoveTitle": "Remove {name} from the group?",
   "@householdRemoveTitle": {
     "placeholders": {
       "name": {
@@ -4187,12 +4186,12 @@
       }
     }
   },
-  "householdMembersSub": "One household, one plan: everyone here sees and changes the same meal plan and the same shopping list.",
-  "householdTogetherTitle": "Plan together",
-  "householdTogetherSub": "Invite someone into this household — or join another one with a code.",
-  "householdInviteSub": "Whoever redeems the code plans along in this plan, and can bring their own.",
-  "householdJoinCodeBody": "Enter the code you were given. Before you join you will see which plan counts and what becomes of yours.",
-  "householdSharedWith": "Shared plan with {names}",
+  "householdMembersSub": "Everyone here sees and changes the same, live.",
+  "householdTogetherTitle": "Get someone in",
+  "householdTogetherSub": "Your partner, your flat, your gym buddies.",
+  "householdInviteSub": "Whoever redeems the code shares everything switched on above with you, and can bring what they already have.",
+  "householdJoinCodeBody": "Enter the code you were given. Before you join you will see what the group shares and what becomes of yours.",
+  "householdSharedWith": "Shared with {names}",
   "@householdSharedWith": {
     "placeholders": {
       "names": {
@@ -4200,27 +4199,19 @@
       }
     }
   },
-  "householdJoinTheirs": "The plan you will share",
-  "householdJoinTheirsNote": "This household's plan stays as it is. From now on you plan along.",
+  "householdJoinTheirs": "What you will share",
+  "householdJoinTheirsNote": "What the group has planned stays as it is.",
   "householdJoinTheirsEmpty": "Nothing is planned there yet",
-  "householdJoinMine": "The plan you have now",
+  "householdJoinMine": "What you have on your own",
   "householdJoinMineNothing": "You have not planned anything yourself yet. Nothing is lost.",
   "householdJoinBring": "Bring it along",
-  "householdJoinBringSub": "It is added to the shared plan. What is planned there already stays.",
-  "householdJoinDrop": "Leave it behind",
-  "householdJoinDropSub": "It is deleted and cannot be brought back.",
-  "householdJoinLeaves": "For this you leave the household with {names}. Its plan and lists stay with the others.",
-  "@householdJoinLeaves": {
-    "placeholders": {
-      "names": {
-        "type": "String"
-      }
-    }
-  },
-  "householdJoinActionDrop": "Join and delete my plan",
-  "householdJoinedBrought": "You are in. Your plan came along.",
+  "householdJoinBringSub": "It is added to what the group has. What is there already stays.",
+  "householdJoinDrop": "Delete it",
+  "householdJoinDropSub": "It cannot be brought back.",
+  "householdJoinActionDrop": "Join and delete mine",
+  "householdJoinedBrought": "You are in, and what you had came along.",
   "householdJoinFailed": "Joining did not work. Check your connection and try again.",
-  "householdAlreadyIn": "You are in this household already.",
+  "householdAlreadyIn": "You are in this group already.",
   "householdPlannedCount": "{count, plural, =1{1 meal planned} other{{count} meals planned}}",
   "@householdPlannedCount": {
     "placeholders": {
@@ -4245,10 +4236,10 @@
       }
     }
   },
-  "householdLeftoverTitle": "Your own plan is still waiting",
-  "householdLeftoverBody": "This is what you had planned before you joined this household. Right now nobody sees it.",
-  "householdLeftoverBring": "Bring it into this household",
-  "householdLeftoverDropTitle": "Delete your own plan?",
+  "householdLeftoverTitle": "You have more on your own",
+  "householdLeftoverBody": "Only you see this. You can bring it into this group.",
+  "householdLeftoverBring": "Bring it into this group",
+  "householdLeftoverDropTitle": "Delete what is only yours?",
   "householdLeftoverDropBody": "{contents} — this cannot be brought back.",
   "@householdLeftoverDropBody": {
     "placeholders": {
@@ -4257,6 +4248,220 @@
       }
     }
   },
-  "householdLeftoverBrought": "Your plan is in the household now.",
-  "householdLeftoverDropped": "Your own plan is deleted."
+  "householdLeftoverBrought": "It is in the group now.",
+  "householdLeftoverDropped": "Deleted.",
+  "householdJoinKeep": "Keep it to myself",
+  "householdJoinKeepSub": "It stays separate, only yours. You can switch between the two.",
+  "householdJoinOthersStay": "You stay in your other groups. Nothing changes there.",
+  "householdChoreCount": "{count, plural, =1{1 chore} other{{count} chores}}",
+  "@householdChoreCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "householdLogForMe": "Others may enter meals for me",
+  "householdLogForMeSub": "Whoever ticks you off after a shared meal puts your portion into your diary. They never see the diary itself.",
+  "groupsTitle": "Together",
+  "groupsSub": "Share your meal plan, shopping list and chores with whoever you like. Every group has its own.",
+  "groupsSettingsSub": "Partner, flat, gym buddies: who shares what",
+  "groupsNew": "New group",
+  "groupsCreate": "Create group",
+  "groupName": "Name",
+  "groupNameHint": "e.g. Us two",
+  "groupNameMissing": "Give the group a name.",
+  "groupJustMe": "Just me",
+  "groupPartner": "Us two",
+  "groupFlat": "Flat",
+  "groupFamily": "Family",
+  "groupGym": "Gym buddies",
+  "groupCustom": "Something else",
+  "groupSharesTitle": "What you share",
+  "groupSharesSub": "Switched off, it disappears from the group for everyone. Nothing is deleted.",
+  "groupSharesLast": "A group shares at least one thing.",
+  "groupDelete": "Delete group",
+  "groupDeleteTitle": "Delete the group?",
+  "groupDeleteBody": "You are the only one in it. Everything planned in it is deleted for good.",
+  "groupDeleted": "The group is deleted.",
+  "groupGone": "You are not in this group any more.",
+  "sharedMeals": "Meal plan",
+  "sharedMealsSub": "The week's meals, portioned for everyone",
+  "sharedShopping": "Shopping list",
+  "sharedShoppingSub": "One list, ticked off by whoever is at the shop",
+  "sharedChores": "Chores",
+  "sharedChoresSub": "Who does what and when, ticked off every day",
+  "planTabChores": "Chores",
+  "habitHousehold": "Household",
+  "habitHouseholdBlurb": "Do today's chores. Ticks itself once they are all done.",
+  "choresToday": "Chores today",
+  "choresProgress": "{done} of {total} done",
+  "@choresProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "choresOpenPlan": "Open the chores plan",
+  "choresAdd": "Add a chore",
+  "choresAddOn": "Add a chore on {day}",
+  "@choresAddOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "choresNone": "Nothing planned",
+  "choresEmptyTitle": "No chores yet",
+  "choresEmptyBody": "Plan who vacuums, cooks or takes out the bins on which day. Then tick it off every day.",
+  "choresHabitTitle": "Make it part of your 100 days",
+  "choresHabitBody": "Add the Household habit. It ticks itself as soon as your chores for the day are done.",
+  "choresHabitAction": "Add the habit",
+  "choreDoneBy": "Done by {name}",
+  "@choreDoneBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "choreDone": "Done",
+  "choreFor": "For {names}",
+  "@choreFor": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "choreForAnyone": "Whoever gets to it",
+  "choreYou": "you",
+  "choreYouDid": "you",
+  "choreNew": "New chore",
+  "choreEdit": "Edit chore",
+  "choreTitle": "What needs doing?",
+  "choreTitleHint": "e.g. vacuum the living room",
+  "choreTitleMissing": "Say what needs doing.",
+  "choreWhen": "When?",
+  "choreOnce": "Once",
+  "choreDaily": "Every day",
+  "choreWeekly": "On weekdays",
+  "choreInterval": "Every few days",
+  "choreEveryNDays": "Every {days} days",
+  "@choreEveryNDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "choreOnDay": "On {day}",
+  "@choreOnDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "choreFromDay": "From {day}",
+  "@choreFromDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "choreWho": "Who does it?",
+  "choreWhoHint": "Nobody picked: whoever gets to it.",
+  "choreDeleteTitle": "Delete “{title}”?",
+  "@choreDeleteTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "choreDeleteBody": "It disappears from every day, for the whole group.",
+  "choreIdeaVacuum": "Vacuum",
+  "choreIdeaMop": "Mop the floor",
+  "choreIdeaBathroom": "Clean the bathroom",
+  "choreIdeaKitchen": "Tidy the kitchen",
+  "choreIdeaDishes": "Do the dishes",
+  "choreIdeaLaundry": "Laundry",
+  "choreIdeaBins": "Take out the bins",
+  "choreIdeaBeds": "Change the beds",
+  "choreIdeaPlants": "Water the plants",
+  "choreIdeaCook": "Cook",
+  "whoAteTitle": "Who ate this?",
+  "whoAteSub": "Everyone you tick gets their own portion in their diary.",
+  "whoAteLog": "{count, plural, =1{Enter for 1 person} other{Enter for {count} people}}",
+  "@whoAteLog": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whoAteLogged": "Entered for {names}.",
+  "@whoAteLogged": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "whoAteRefuses": "{names} would rather enter meals themselves.",
+  "@whoAteRefuses": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "whoAteWithdraw": "Take back the entry for {name}",
+  "@whoAteWithdraw": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "whoAteWithdrawn": "Taken back for {name}.",
+  "@whoAteWithdrawn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryEnteredBy": "entered by {name}",
+  "@diaryEnteredBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "funkiChoreAdded": "Chore: {title}",
+  "@funkiChoreAdded": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "funkiChoreDone": "Done: {title}",
+  "@funkiChoreDone": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "diarySomeone": "someone"
 }

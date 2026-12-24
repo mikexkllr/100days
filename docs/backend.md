@@ -24,7 +24,8 @@ The project's own instance is the app's default; anyone can run their own
 | Check-ins, workouts, challenge, nudges | `events`, visibility `friends` | the author and their accepted friends |
 | Body stats, targets, food diary, private habits | `events`, visibility `private` | the author only |
 | Friendships, invite codes | `friendships`, `invite_codes` | the two people involved / the owner |
-| Meal plan, recipes, shopping lists | `meal_plan_entries`, `recipes`, `shopping_*` | members of the household |
+| Meal plan, recipes, shopping lists, chores | `meal_plan_entries`, `recipes`, `shopping_*`, `chores`, `chore_ticks` | members of the group (`households`) |
+| Planned meals entered for someone else | `meals_logged_for` | members of the group; their diary entry itself stays private |
 | Shared nutrition targets | `household_members` | household members — only while the member shares them; switching it off deletes the numbers |
 | Findable, league, language, push switches | `user_settings` | the user only |
 | Contact hashes | `contact_identifiers` | nobody but the `match-contacts` function |
@@ -129,23 +130,48 @@ Finding people:
 
 ## Households
 
-A household is the people who cook and shop together. Members read and
-change its plan, recipes and lists; nobody else sees them. The shopping
-list is ticked off live through realtime. Invites work like friend invites
-(`household_invite_code()`, `join_household()`).
+A household is a group of people who share something: a couple, a flat, gym
+buddies. The app says "group"; tables and functions keep the older name,
+which apps in the field use. `households.shares` says what a group shares —
+`meals`, `shopping`, `chores`, any of them — and members read and change
+exactly that together; nobody else sees it. Everything is live through
+realtime. Invites work like friend invites (`household_invite_code()`,
+`join_group()`).
 
-A person is in one household, and a household has one plan. Whoever joins
-says what becomes of the plan they had: `join_household(code, 'bring')`
-moves their recipes, planned meals and open lists into the household they
-join — a meal lands where the slot is free, a dish both know by name stays
-one recipe — and `'drop'` deletes them with the household of one they came
-from. A household they shared with others is left, and stays the others'.
-Before asking, the app shows both sides: `household_invite_preview()` counts
-what the household has planned, `households_besides()` what the joiner
-would bring or leave. An app from before this asked nothing and left the old
-household behind, hidden (`'keep'`, still the default of the function);
-`settle_households()` is how the app clears that up once the user has
-chosen.
+A person can be in several groups, each with its own plan, list and chores.
+For meals and shopping the app shows one group at a time — the one picked,
+else the first shared with someone (`groupSharing`) — and Today lists the
+chores of all of them. The app makes a group of one for everything no group
+of the user's shares yet, so planning alone and together are the same thing.
+
+Whoever joins says what becomes of what they have *alone* of the things the
+group shares: `join_group(code, 'bring')` moves it into the group — a meal
+lands where the slot is free, a dish both know by name stays one recipe —
+`'keep'` leaves it a group of their own, `'drop'` deletes it. Groups they
+share with others are not touched. Before asking, the app shows both sides:
+`household_invite_preview()` counts what the group has planned,
+`households_besides()` what the joiner has. `merge_group()` folds a group of
+one into another later. `join_household()`, `create_household()` and
+`settle_households()` are what apps from before groups call; they still work.
+
+**Something new to share** is one more value of `SharedThing` in the core,
+the same word in the check on `households.shares`, and its table with a
+`household_id` and policies on `is_household_member()`. Groups, invites,
+joining and the group bar come with it; `move_group_contents()`,
+`clear_group_contents()` and `household_contents()` need its rows.
+
+**Chores** (`chores`) come round once, on weekdays or every n days, for some
+members or for whoever gets to it. A tick (`chore_ticks`) is per chore and
+day, made in one's own name. Once all of the user's chores for today are
+done — whoever ticked them — their phone checks the household habit in.
+
+**Meals for others.** The diary stays private and only its owner's phone
+writes to it. "Lena ate too" is a note to Lena (`meals_logged_for`): her
+phone checks it (`handedFood`), puts the meal into her diary marked with who
+entered it, and sets `taken_at`. Whoever entered it can withdraw it. The
+group sees for whom a planned meal was entered, with dish and portion,
+never the diary. A member who switches `log_for_me` off cannot be entered
+for; the policy checks it, not only the app.
 
 Portions are stored per member when a meal is planned. Someone who is not
 in a meal's portions eats one — they joined later — and someone who has
@@ -157,7 +183,7 @@ codes; `leave_household()` takes the caller out and, if they owned it,
 hands it to the longest-standing member (as does deleting the owner's
 account). Members switch on sharing their calorie and
 protein target so whoever plans can size their portions; the rest of the
-diary is never part of a household.
+diary is never part of a group.
 
 ## Leagues
 

@@ -401,6 +401,121 @@ Deno.test({
         await as(tx, null);
         assertEquals((await tx`select id from public.households where id = ${judys}`).length, 0);
 
+        // --- Groups: several of them, each sharing what it shares --------------
+        // Kim plans alone. Lou shares only a task plan with gym buddies, and
+        // everything with whoever lives there.
+        const kim = await createUser(tx, 'Kim');
+        const lou = await createUser(tx, 'Lou');
+        await as(tx, lou);
+        await refused(tx, (sp) => sp`select public.create_group('x', '', '{}')`);
+        await refused(tx, (sp) => sp`select public.create_group('x', '', '{diaries}')`);
+        const [{ create_group: gym }] = await tx`select public.create_group('Gym', '💪', '{chores}')`;
+        const [{ create_group: flat }] = await tx`
+          select public.create_group('WG', '🏠', '{meals,shopping,chores}')`;
+        const [{ household_invite_code: gymCode }] = await tx`select public.household_invite_code(${gym})`;
+        const [{ household_invite_code: flatCode }] = await tx`select public.household_invite_code(${flat})`;
+        const choreIn = async (household: string, title: string) =>
+          (await tx`insert into public.chores (household_id, title, starts, repeat)
+                    values (${household}, ${title}, current_date, '{"kind":"weekly","weekdays":[1]}')
+                    returning id`)[0].id as string;
+        const legs = await choreIn(gym, 'Beine');
+
+        // Outside, nothing of it can be seen or touched.
+        await as(tx, kim);
+        const [{ create_household: kims }] = await tx`select public.create_household('')`;
+        const kimsSoup = await recipeIn(kims, 'Suppe');
+        await planIn(kims, kimsSoup, 1, 'dinner');
+        const kimsHoover = await choreIn(kims, 'Staubsaugen');
+        const tick = (chore: string, household: string, by: string) => (sp: Tx) =>
+          sp`insert into public.chore_ticks (chore_id, household_id, day, done_by)
+             values (${chore}, ${household}, current_date, ${by})`;
+        await tick(kimsHoover, kims, kim)(tx);
+        assertEquals((await tx`select id from public.chores where household_id = ${gym}`).length, 0);
+        await refused(tx, (sp) =>
+          sp`insert into public.chores (household_id, title, starts) values (${gym}, 'x', current_date)`);
+        await refused(tx, tick(legs, gym, kim));
+        await refused(tx, tick(legs, kims, kim));
+
+        // The gym shares a task plan: joining brings Kim's chores along, and
+        // her meals stay where they are.
+        const [gymPreview] = await tx`select * from public.household_invite_preview(${gymCode})`;
+        assertEquals([gymPreview.emoji, gymPreview.shares, gymPreview.chores], ['💪', ['chores'], 1]);
+        await tx`select public.join_group(${gymCode}, 'bring')`;
+        assertEquals(
+          (await tx`select title from public.chores where household_id = ${gym} order by title`)
+            .map((c: { title: string }) => c.title),
+          ['Beine', 'Staubsaugen'],
+        );
+        assertEquals((await tx`select id from public.chore_ticks where household_id = ${gym}`).length, 1);
+        const [kimsLeft] = await tx`select shares from public.households where id = ${kims}`;
+        assertEquals(kimsLeft.shares, ['meals', 'shopping']);
+        assertEquals((await tx`select id from public.meal_plan_entries where household_id = ${kims}`).length, 1);
+
+        // A second group, kept apart from her own; the gym is not left for it.
+        await tx`select public.join_group(${flatCode}, 'keep')`;
+        assertEquals((await tx`select * from public.households_besides(${flat})`).length, 2);
+        // Merged later on: only out of a group of one's own.
+        await refused(tx, (sp) => sp`select public.merge_group(${gym}, ${flat}, true)`);
+        await as(tx, lou);
+        await refused(tx, (sp) => sp`select public.merge_group(${kims}, ${flat}, true)`);
+        await as(tx, kim);
+        await refused(tx, (sp) => sp`select public.fold_group(${kims}, ${flat}, true)`);
+        await tx`select public.merge_group(${kims}, ${flat}, true)`;
+        await as(tx, lou);
+        assertEquals((await tx`select id from public.meal_plan_entries where household_id = ${flat}`).length, 1);
+        await as(tx, null);
+        assertEquals((await tx`select id from public.households where id = ${kims}`).length, 0);
+
+        // A tick is made in one's own name, once a day, and taken back by anyone.
+        await as(tx, kim);
+        await refused(tx, tick(legs, gym, lou));
+        await tick(legs, gym, kim)(tx);
+        await as(tx, lou);
+        await refused(tx, tick(legs, gym, lou));
+        await refused(tx, (sp) => sp`update public.chore_ticks set done_by = ${lou}`);
+        assertEquals((await tx`delete from public.chore_ticks where chore_id = ${legs} returning id`).length, 1);
+
+        // An app from before groups takes the chores along too.
+        const max = await createUser(tx, 'Max');
+        await as(tx, max);
+        const [{ create_household: maxs }] = await tx`select public.create_household('')`;
+        await choreIn(maxs, 'Müll');
+        await tx`select public.join_household(${flatCode}, 'bring')`;
+        assertEquals((await tx`select id from public.chores where household_id = ${flat}`).length, 1);
+
+        // --- Meals entered for someone else -------------------------------------
+        const dinner = crypto.randomUUID();
+        const logFor = (user: string, by: string, household = flat, entry = dinner) => (sp: Tx) =>
+          sp`insert into public.meals_logged_for (household_id, entry_id, user_id, logged_by, food)
+             values (${household}, ${entry}, ${user}, ${by}, '{"name":"Suppe"}') returning id`;
+        await as(tx, lou);
+        await refused(tx, logFor(alice, lou)); // not in the group
+        await refused(tx, logFor(lou, lou)); // one's own diary is one's own phone's
+        await refused(tx, logFor(kim, max)); // in someone else's name
+        const [handed] = await logFor(kim, lou)(tx);
+        await refused(tx, logFor(kim, lou)); // once per meal
+        await as(tx, alice);
+        assertEquals((await tx`select id from public.meals_logged_for where id = ${handed.id}`).length, 0);
+        await as(tx, max);
+        await refused(tx, logFor(kim, max)); // whoever is first
+        assertEquals(
+          (await tx`update public.meals_logged_for set withdrawn = true where id = ${handed.id} returning id`).length,
+          0,
+        );
+        await as(tx, kim);
+        await tx`update public.meals_logged_for set taken_at = now() where id = ${handed.id}`;
+        await refused(tx, (sp) => sp`update public.meals_logged_for set food = '{}' where id = ${handed.id}`);
+        // Taken back, it can be entered again.
+        await as(tx, lou);
+        await tx`update public.meals_logged_for set withdrawn = true, taken_at = null where id = ${handed.id}`;
+        await logFor(kim, lou)(tx);
+        // Kim says no: nobody enters anything for her any more.
+        await as(tx, kim);
+        await tx`update public.household_members set log_for_me = false
+                 where household_id = ${flat} and user_id = ${kim}`;
+        await as(tx, lou);
+        await refused(tx, logFor(kim, lou, flat, crypto.randomUUID()));
+
         // --- Sign-up hook ------------------------------------------------------
         // Google, Apple and e-mail all pass; only Auth itself may call it.
         await as(tx, null);

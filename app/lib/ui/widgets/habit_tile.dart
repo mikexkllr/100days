@@ -44,6 +44,7 @@ class HabitTile extends StatefulWidget {
     this.celebration = 0,
     this.onOpenDiary,
     this.diaryLine,
+    this.diaryIcon = Icons.restaurant_menu,
   });
 
   final Habit habit;
@@ -72,13 +73,14 @@ class HabitTile extends StatefulWidget {
   /// Bumped by the screen after each check-in to replay the celebration.
   final int celebration;
 
-  /// Set on the nutrition row of someone who keeps a food diary: the row
-  /// leads into it.
+  /// Set on a habit that is done somewhere else in the app — eating in the
+  /// food diary, the household in the task plan: the row leads there.
   final VoidCallback? onOpenDiary;
 
-  /// Where the diary stands today — "Diary: 1240 / 2100 kcal" — on the
+  /// Where that stands today — "Diary: 1240 / 2100 kcal" — on the
   /// line that leads there.
   final String? diaryLine;
+  final IconData diaryIcon;
 
   @override
   State<HabitTile> createState() => _HabitTileState();
@@ -281,7 +283,7 @@ class _HabitTileState extends State<HabitTile> {
                   padding: const EdgeInsets.fromLTRB(64, 0, 12, 10),
                   child: Row(
                     children: <Widget>[
-                      const Icon(Icons.restaurant_menu,
+                      Icon(widget.diaryIcon,
                           size: 15, color: AppColors.textTertiary),
                       const SizedBox(width: 6),
                       Expanded(

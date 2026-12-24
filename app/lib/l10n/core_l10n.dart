@@ -39,6 +39,8 @@ extension CoreL10n on AppLocalizations {
         return habitWater;
       case HabitCategory.journaling:
         return habitJournaling;
+      case HabitCategory.household:
+        return habitHousehold;
       case HabitCategory.custom:
         return habitCustom;
     }
@@ -74,6 +76,8 @@ extension CoreL10n on AppLocalizations {
         return habitWaterBlurb;
       case HabitCategory.journaling:
         return habitJournalingBlurb;
+      case HabitCategory.household:
+        return habitHouseholdBlurb;
       case HabitCategory.custom:
         return habitCustomBlurb;
     }

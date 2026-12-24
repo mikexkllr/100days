@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hundred_core/hundred_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Choices that belong to this phone rather than to the account: when to be
@@ -13,6 +14,8 @@ class AppPrefs {
     this.soundOn = true,
     this.tapToCheckIn = false,
     this.lossShownFor,
+    this.choresCheckedIn,
+    this.groupFor = const <SharedThing, String>{},
   });
 
   /// The daily "today is still open" reminder.
@@ -36,6 +39,15 @@ class AppPrefs {
   /// after is said once.
   final String? lossShownFor;
 
+  /// The day the finished chores checked the household habit in. Once a
+  /// day: taking the check-in back by hand is not undone by the next load.
+  /// Empty when unticking a chore took it back.
+  final String? choresCheckedIn;
+
+  /// Which group's plan or list to show, for things several of the user's
+  /// groups share. Group ids; one they have left is ignored.
+  final Map<SharedThing, String> groupFor;
+
   AppPrefs copyWith({
     bool? remindersOn,
     TimeOfDay? reminderTime,
@@ -44,6 +56,8 @@ class AppPrefs {
     bool? soundOn,
     bool? tapToCheckIn,
     String? lossShownFor,
+    String? choresCheckedIn,
+    Map<SharedThing, String>? groupFor,
   }) =>
       AppPrefs(
         remindersOn: remindersOn ?? this.remindersOn,
@@ -53,6 +67,8 @@ class AppPrefs {
         soundOn: soundOn ?? this.soundOn,
         tapToCheckIn: tapToCheckIn ?? this.tapToCheckIn,
         lossShownFor: lossShownFor ?? this.lossShownFor,
+        choresCheckedIn: choresCheckedIn ?? this.choresCheckedIn,
+        groupFor: groupFor ?? this.groupFor,
       );
 
   Map<String, Object> toMap() => <String, Object>{
@@ -63,6 +79,9 @@ class AppPrefs {
         'sound': soundOn,
         'tapToCheckIn': tapToCheckIn,
         if (lossShownFor != null) 'lossShownFor': lossShownFor!,
+        if (choresCheckedIn != null) 'choresCheckedIn': choresCheckedIn!,
+        for (final MapEntry<SharedThing, String> e in groupFor.entries)
+          'group.${e.key.name}': e.value,
       };
 
   static AppPrefs fromMap(Map<String, Object?> map) {
@@ -75,6 +94,11 @@ class AppPrefs {
       soundOn: (map['sound'] as bool?) ?? true,
       tapToCheckIn: (map['tapToCheckIn'] as bool?) ?? false,
       lossShownFor: map['lossShownFor'] as String?,
+      choresCheckedIn: map['choresCheckedIn'] as String?,
+      groupFor: <SharedThing, String>{
+        for (final SharedThing thing in SharedThing.values)
+          if (map['group.${thing.name}'] case final String id) thing: id,
+      },
     );
   }
 }

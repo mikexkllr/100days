@@ -32,7 +32,27 @@ enum HabitCategory {
   coldShower,
   water,
   journaling,
-  custom,
+
+  /// The day's chores from the task plan. Travels as [custom], see
+  /// [toWire].
+  household,
+  custom;
+
+  /// Reads a category off a feed. The real name when this version knows it,
+  /// else the one sent along for versions that do not.
+  static HabitCategory fromWire(Map<String, dynamic> json) =>
+      values.asNameMap()[json['as']] ??
+      values.byName(json['category'] as String);
+
+  /// Categories added after the first release. An app from before throws at
+  /// a name it does not know and drops the whole challenge with it, so
+  /// these go out as the [custom] habit every version can count, with the
+  /// real name beside it.
+  static const Set<HabitCategory> _later = <HabitCategory>{household};
+
+  Map<String, dynamic> toWire() => _later.contains(this)
+      ? <String, dynamic>{'category': custom.name, 'as': name}
+      : <String, dynamic>{'category': name};
 }
 
 /// Static description of a habit type: everything that is true of "no sugar"
@@ -188,6 +208,16 @@ const Map<HabitCategory, HabitDefinition> kHabitCatalog =
     defaultTarget: 1,
     difficulty: 2,
   ),
+  // Difficulty as for `custom`: a phone that reads it as one must come to
+  // the same XP.
+  HabitCategory.household: HabitDefinition(
+    category: HabitCategory.household,
+    kind: HabitKind.build,
+    unit: HabitUnit.done,
+    emoji: '🧹',
+    defaultTarget: 1,
+    difficulty: 3,
+  ),
   HabitCategory.custom: HabitDefinition(
     category: HabitCategory.custom,
     kind: HabitKind.build,
@@ -329,7 +359,7 @@ class Habit {
 
   factory Habit.fromJson(Map<String, dynamic> json) => Habit(
         id: json['id'] as String,
-        category: HabitCategory.values.byName(json['category'] as String),
+        category: HabitCategory.fromWire(json),
         target: json['target'] as num,
         daysPerWeek: (json['daysPerWeek'] as num).toInt(),
         title: json['title'] as String?,
@@ -555,7 +585,7 @@ class Habit {
 
   Map<String, dynamic> toJson() => <String, dynamic>{
         'id': id,
-        'category': category.name,
+        ...category.toWire(),
         'target': target,
         'daysPerWeek': daysPerWeek,
         if (title != null) 'title': title,

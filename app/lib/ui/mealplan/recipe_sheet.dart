@@ -15,9 +15,10 @@ import '../nutrition/food_compose.dart';
 import '../widgets/app_card.dart';
 import 'household_load_error.dart';
 
-/// A planned meal: what is in it, who eats how much, and — for someone who
-/// keeps a diary — "eaten as planned", one tap into it with their own
-/// portion. The diary offers the same tap next to the meal.
+/// A planned meal: what is in it, who eats how much, and "eaten as planned",
+/// one tap into the diary with one's own portion — and into the diaries of
+/// whoever ate along, each with theirs. The diary offers the tap for oneself
+/// next to the meal.
 Future<void> showRecipeSheet(
   BuildContext context,
   WidgetRef ref,
@@ -68,15 +69,50 @@ class _RecipeSheetState extends ConsumerState<_RecipeSheet> {
     }
   }
 
-  Future<void> _eaten() => _guard(() async {
+  /// Who the button enters the meal for, as far as the user has changed it
+  /// from "me".
+  Set<String>? _who;
+
+  Future<void> _eaten(Set<String> who, Household? group) => _guard(() async {
+        final AppLocalizations l10n = context.l10n;
         final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-        final String done = context.l10n.recipeLogged;
-        await ref
+        final String me = ref.read(repositoryProvider).userId;
+        final Future<void> Function() undo = await ref
             .read(householdActionsProvider)
-            .eatAsPlanned(widget.entry, widget.recipe);
+            .logEaten(widget.entry, widget.recipe, who);
         if (!mounted) return;
         Navigator.of(context).pop();
-        messenger.showSnackBar(SnackBar(content: Text(done)));
+        final bool onlyMe = who.length == 1 && who.contains(me);
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(
+            content: Text(onlyMe
+                ? l10n.recipeLogged
+                : l10n.whoAteLogged(<String>[
+                    for (final HouseholdMember m
+                        in group?.members ?? const <HouseholdMember>[])
+                      if (who.contains(m.userId))
+                        m.userId == me ? l10n.choreYou : m.displayName,
+                  ].join(', '))),
+            persist: false,
+            action: SnackBarAction(
+              label: l10n.actionUndo,
+              onPressed: () => undo().catchError((Object _) {
+                messenger.showSnackBar(
+                    SnackBar(content: Text(l10n.householdSaveFailed)));
+              }),
+            ),
+          ));
+      });
+
+  Future<void> _withdraw(LoggedMeal meal, String name) => _guard(() async {
+        final AppLocalizations l10n = context.l10n;
+        final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+        await ref
+            .read(householdActionsProvider)
+            .withdrawMeal(widget.entry.id, meal);
+        messenger.showSnackBar(
+            SnackBar(content: Text(l10n.whoAteWithdrawn(name))));
       });
 
   /// Off the plan at once, with the way back in the snackbar.
@@ -110,7 +146,7 @@ class _RecipeSheetState extends ConsumerState<_RecipeSheet> {
     final Recipe recipe = widget.recipe;
     final AppLocalizations l10n = context.l10n;
     final TextTheme text = Theme.of(context).textTheme;
-    final Household? household = ref.watch(householdProvider).valueOrNull;
+    final Household? household = ref.watch(householdProvider(SharedThing.meals)).valueOrNull;
     final String me = ref.watch(repositoryProvider).userId;
     final double mine = entry.portionFor(me);
     final Nutrients myShare = recipe.perServing.scaled(mine);
@@ -122,6 +158,32 @@ class _RecipeSheetState extends ConsumerState<_RecipeSheet> {
         !entry.day.isAfter(snapshot!.today);
     final bool logged = snapshot != null &&
         eatenAsPlanned(snapshot.me.intakeOn(entry.day), entry, recipe);
+
+    // Who else sat at the table. Only once the day has come, and only for
+    // those who let others enter a meal for them.
+    final bool together = household?.together ?? false;
+    final bool dayHasCome =
+        !entry.day.isAfter(snapshot?.today ?? DayKey.today());
+    final bool asksWho = together && dayHasCome;
+    final Map<String, LoggedMeal> loggedFor = <String, LoggedMeal>{
+      if (asksWho)
+        for (final LoggedMeal l
+            in ref.watch(mealsLoggedForProvider(entry.id)).valueOrNull ??
+                const <LoggedMeal>[])
+          l.userId: l,
+    };
+    bool canPick(HouseholdMember m) => m.userId == me
+        ? canLog && !logged
+        : m.logForMe &&
+            entry.portionFor(m.userId) > 0 &&
+            !loggedFor.containsKey(m.userId);
+    final Set<String> pickable = <String>{
+      if (asksWho)
+        for (final HouseholdMember m in household!.members)
+          if (canPick(m)) m.userId,
+      if (canLog && !logged) me,
+    };
+    final Set<String> who = (_who ?? <String>{me}).intersection(pickable);
 
     return ListView(
       controller: widget.scroll,
@@ -135,18 +197,52 @@ class _RecipeSheetState extends ConsumerState<_RecipeSheet> {
           style: text.bodyMedium?.copyWith(color: AppColors.textSecondary),
         ),
         const SizedBox(height: AppSpacing.md),
-        if (household != null && household.members.length > 1)
+        if (asksWho) ...<Widget>[
+          Text(l10n.whoAteTitle, style: text.titleMedium),
+          Text(l10n.whoAteSub,
+              style: text.bodySmall?.copyWith(color: AppColors.textSecondary)),
+          const SizedBox(height: AppSpacing.sm),
+        ],
+        if (household != null && together)
           Wrap(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.xs,
             children: <Widget>[
               for (final HouseholdMember m in household.members)
-                Chip(
-                  avatar: Text(m.emoji),
-                  label: Text(
-                      '${m.displayName} · ${l10n.portionLabel(entry.portionFor(m.userId))}'),
+                _PersonChip(
+                  member: m,
+                  portion: l10n.portionLabel(entry.portionFor(m.userId)),
+                  // Shown lit once it is in their diary.
+                  selected: who.contains(m.userId) ||
+                      loggedFor.containsKey(m.userId) ||
+                      (m.userId == me && logged),
+                  onPick: _busy || !pickable.contains(m.userId)
+                      ? null
+                      : (bool on) => setState(() {
+                            final Set<String> now = _who ?? <String>{me};
+                            _who = on
+                                ? <String>{...now, m.userId}
+                                : now.difference(<String>{m.userId});
+                          }),
+                  // What someone else entered is not the user's to undo.
+                  onWithdraw: _busy || loggedFor[m.userId]?.by != me
+                      ? null
+                      : () => _withdraw(loggedFor[m.userId]!, m.displayName),
                 ),
             ],
+          ),
+        if (asksWho &&
+            household!.members
+                .any((HouseholdMember m) => m.userId != me && !m.logForMe))
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            child: Text(
+              l10n.whoAteRefuses(<String>[
+                for (final HouseholdMember m in household.members)
+                  if (m.userId != me && !m.logForMe) m.displayName,
+              ].join(', ')),
+              style: text.bodySmall?.copyWith(color: AppColors.textTertiary),
+            ),
           ),
         const SizedBox(height: AppSpacing.sm),
         AppCard(
@@ -160,20 +256,24 @@ class _RecipeSheetState extends ConsumerState<_RecipeSheet> {
             style: text.bodyMedium,
           ),
         ),
-        if (canLog) ...<Widget>[
+        if (canLog && logged) ...<Widget>[
           const SizedBox(height: AppSpacing.md),
-          if (logged)
-            Center(
-              child: Pill(l10n.recipeInDiary,
-                  color: AppColors.success, icon: Icons.check_circle),
-            )
-          else
-            FilledButton.icon(
-              key: const Key('eaten-as-planned'),
-              onPressed: _busy ? null : _eaten,
-              icon: const Icon(Icons.check, size: 18),
-              label: Text(l10n.recipeEatenAsPlanned),
-            ),
+          Center(
+            child: Pill(l10n.recipeInDiary,
+                color: AppColors.success, icon: Icons.check_circle),
+          ),
+        ],
+        if (pickable.isNotEmpty) ...<Widget>[
+          const SizedBox(height: AppSpacing.md),
+          FilledButton.icon(
+            key: const Key('eaten-as-planned'),
+            onPressed:
+                _busy || who.isEmpty ? null : () => _eaten(who, household),
+            icon: const Icon(Icons.check, size: 18),
+            label: Text(who.isEmpty || (who.length == 1 && who.contains(me))
+                ? l10n.recipeEatenAsPlanned
+                : l10n.whoAteLog(who.length)),
+          ),
         ],
         const SizedBox(height: AppSpacing.lg),
         Text(l10n.recipeIngredients(recipe.servings), style: text.titleMedium),
@@ -226,6 +326,40 @@ class _RecipeSheetState extends ConsumerState<_RecipeSheet> {
   }
 }
 
+/// Someone at the table with their portion: tapped, the meal is entered for
+/// them as well.
+class _PersonChip extends StatelessWidget {
+  const _PersonChip({
+    required this.member,
+    required this.portion,
+    required this.selected,
+    this.onPick,
+    this.onWithdraw,
+  });
+
+  final HouseholdMember member;
+  final String portion;
+  final bool selected;
+  final ValueChanged<bool>? onPick;
+
+  /// Set when the user entered the meal for them: takes it back.
+  final VoidCallback? onWithdraw;
+
+  @override
+  Widget build(BuildContext context) => InputChip(
+        key: Key('who-ate-${member.userId}'),
+        avatar: selected ? null : Text(member.emoji),
+        label: Text('${member.displayName} · $portion'),
+        selected: selected,
+        // Neither dimmed nor inert-looking once it is entered.
+        isEnabled: onPick != null || selected,
+        onSelected: onPick ?? (_) {},
+        onDeleted: onWithdraw,
+        deleteButtonTooltipMessage:
+            context.l10n.whoAteWithdraw(member.displayName),
+      );
+}
+
 /// A meal for a slot — eaten or planned, and the sheet asks which only
 /// when both can be.
 ///
@@ -275,7 +409,7 @@ Future<void> showAddMealSheet(
       .catchError((Object _) => null);
   final List<PlanFor> people = <PlanFor>[
     for (final HouseholdMember m
-        in ref.read(householdProvider).valueOrNull?.members ??
+        in ref.read(householdProvider(SharedThing.meals)).valueOrNull?.members ??
             const <HouseholdMember>[])
       m.toPlanFor(),
   ];

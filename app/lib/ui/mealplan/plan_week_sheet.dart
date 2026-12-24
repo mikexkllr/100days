@@ -67,7 +67,7 @@ class _PlanWeekSheetState extends ConsumerState<_PlanWeekSheet> {
   Future<({List<String> recent, List<String> planned})> _dishes(
       Set<String> requested) async {
     try {
-      final String id = await ref.read(householdIdProvider.future);
+      final String id = await ref.read(householdIdProvider(SharedThing.meals).future);
       final List<PlanEntry> entries = await ref
           .read(householdBackendProvider)
           .plan(id, widget.weekStart.addDays(-28), widget.weekStart.addDays(6));
@@ -107,7 +107,7 @@ class _PlanWeekSheetState extends ConsumerState<_PlanWeekSheet> {
     try {
       final MealPlanner? planner = await ref.read(mealPlannerProvider.future);
       if (planner == null) return;
-      final Household household = await ref.read(householdProvider.future);
+      final Household household = await ref.read(householdProvider(SharedThing.meals).future);
       final List<DayKey> days = _days.toList()..sort();
       final List<MealSlotKind> slots =
           MealSlotKind.values.where(_slots.contains).toList();

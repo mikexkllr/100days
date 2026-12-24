@@ -42,6 +42,7 @@ class FoodEntry {
     required this.source,
     this.foodId,
     this.barcode,
+    this.by,
   });
 
   factory FoodEntry.fromPayload(Map<String, dynamic> payload) => FoodEntry(
@@ -61,6 +62,7 @@ class FoodEntry {
             FoodSource.manual,
         foodId: payload['food'] as String?,
         barcode: payload['ean'] as String?,
+        by: payload['by'] as String?,
       );
 
   /// Unique within the author's feed; a removal names it.
@@ -76,6 +78,10 @@ class FoodEntry {
   final String? foodId;
   final String? barcode;
 
+  /// Who entered it, when it was not the user: someone they cook with, who
+  /// logged the planned meal for both.
+  final String? by;
+
   /// This entry with a corrected amount and calorie count, under the same
   /// id: logged again, it replaces the line it came from.
   FoodEntry corrected({required double grams, required double kcal}) =>
@@ -90,6 +96,7 @@ class FoodEntry {
         source: source,
         foodId: foodId,
         barcode: barcode,
+        by: by,
       );
 
   Map<String, dynamic> toPayload() => <String, dynamic>{
@@ -105,6 +112,7 @@ class FoodEntry {
         'src': source.name,
         if (foodId != null) 'food': foodId,
         if (barcode != null) 'ean': barcode,
+        if (by != null) 'by': by,
       };
 }
 

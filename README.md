@@ -92,17 +92,24 @@ device**. Same inputs, same plan — auditable rather than a black box, and it
 works in a basement gym with no signal: everything you log waits on the phone
 until there is a connection again.
 
-## Meals and shopping, together
+## Meals, shopping and chores, together
 
-Everyone has a household — alone, as a couple, as a flat. Its members share
-one **week of meals** and one **shopping list**, live on every phone. Whoever
-joins someone else's sees both plans first and decides whether their own
+Share with whoever you like: your partner, the flat, your gym buddies. Every
+group picks what it shares — the **week of meals**, the **shopping list**, the
+**chores** — live on every phone, and you can be in several. Whoever joins
+sees first what the group has and what they have, and decides whether theirs
 comes along.
+
+- **Chores**: vacuum today, bins every three days, bathroom on Saturdays — for
+  one of you or whoever gets to it. Tick them off on Today; the last one
+  checks the household habit into your 100 days.
+- **Who ate this?** Tap everyone who did, and each gets their own portion in
+  their own diary. Nobody sees the diary, and anyone can switch it off.
 
 - **Plan the week** with the AI: pick days, meals, cooking time, type a wish
   ("no fish, Wednesday something quick"), get a draft, keep what you like.
   Portions are sized to each person's calorie target — for those who share
-  it with the household; everything else stays private.
+  it with the group; everything else stays private.
 - **Funki**, the coach, changes plan and list as you talk to him ("we still
   have rice") — every change shows up with an undo. He also reads and
   fills the diary, checks off habits and knows your training; he is one
@@ -128,7 +135,7 @@ It lives under Today, because it is how a nutrition day is checked in: one
 number up top — what is left today — then breakfast, lunch, dinner and
 snacks, each with its own add button, and next to each whatever the
 household planned for it. Nothing lands in the diary unless you put it
-there; closing the day on target makes it a tracked check-in.
+there, or let someone you ate with do it; closing the day on target makes it a tracked check-in.
 Five ways in:
 
 - **Search** a built-in table of ~125 common foods (German and English names,

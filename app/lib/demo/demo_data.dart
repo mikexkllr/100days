@@ -39,6 +39,10 @@ Future<(AppRepository, MemoryHouseholdBackend)> seedDemo(Locale locale) async {
   final MemoryHouseholdBackend household =
       MemoryHouseholdBackend(userId: me, displayName: 'Mike');
   final String home = await household.ensureHousehold();
+  household.addMember(const HouseholdMember(
+      userId: 'demo-lena', displayName: 'Lena', emoji: '🦊'));
+  await household.updateHousehold(home,
+      name: de ? 'Wir zwei' : 'Us two', emoji: '💞');
   final DayKey monday = DayKey.today().weekStart;
   final List<(String, String, int, int)> meals = <(String, String, int, int)>[
     ('Hähnchen-Curry mit Reis', 'Chicken curry with rice', 640, 42),
@@ -72,6 +76,7 @@ Future<(AppRepository, MemoryHouseholdBackend)> seedDemo(Locale locale) async {
         day: monday.addDays(i),
         slot: MealSlotKind.dinner,
         recipeId: recipe.id,
+        portions: const <String, double>{me: 1, 'demo-lena': 1},
       ),
     );
   }
@@ -91,6 +96,35 @@ Future<(AppRepository, MemoryHouseholdBackend)> seedDemo(Locale locale) async {
     ])
       ShoppingItem(name: de ? d : e, category: c),
   ]);
+  final DayKey today = DayKey.today();
+  for (final (String d, String e, String emoji, ChoreRepeat repeat, String? who)
+      in <(String, String, String, ChoreRepeat, String?)>[
+    ('Staubsaugen', 'Vacuum', '🧹', ChoreWeekly(<int>{today.toDateTime().weekday, 3}), me),
+    ('Müll rausbringen', 'Take out the bins', '🗑️', const ChoreEveryNDays(3), null),
+    ('Bad putzen', 'Clean the bathroom', '🛁', const ChoreWeekly(<int>{6}), 'demo-lena'),
+    ('Abwasch', 'Do the dishes', '🍽️',
+        const ChoreWeekly(<int>{1, 2, 3, 4, 5, 6, 7}), 'demo-lena'),
+  ]) {
+    await household.saveChore(
+      home,
+      Chore(
+        id: newEventId(),
+        title: de ? d : e,
+        emoji: emoji,
+        start: today.addDays(-9),
+        repeat: repeat,
+        assignees: <String>{if (who != null) who},
+      ),
+    );
+  }
+  for (final Chore c in await household.chores(home)) {
+    for (DayKey day = monday; !day.isAfter(today); day = day.addDays(1)) {
+      final bool hers = c.assignees.contains('demo-lena');
+      if (c.isDueOn(day) && (hers || day.isBefore(today))) {
+        household.tickAs(hers ? 'demo-lena' : me, c.id, day);
+      }
+    }
+  }
   return (repository, household);
 }
 
@@ -111,6 +145,7 @@ Future<void> _seedFeed(
       Habit.fromCategory(HabitCategory.noSugar),
       Habit.fromCategory(HabitCategory.reading),
       Habit.fromCategory(HabitCategory.gym),
+      Habit.fromCategory(HabitCategory.household),
     ],
     startDay: DayKey.today().addDays(-daysBack),
   );

@@ -16,6 +16,7 @@ class HouseholdMember {
     this.diet,
     this.dislikes = const <String>[],
     this.allergies = const <String>[],
+    this.logForMe = true,
   });
 
   final String userId;
@@ -32,6 +33,10 @@ class HouseholdMember {
   final List<String> dislikes;
   final List<String> allergies;
 
+  /// Whether the others may enter a planned meal for this member (see
+  /// [HouseholdBackend.logMealFor]).
+  final bool logForMe;
+
   /// This member with [kcal] and [protein] as the shared targets.
   HouseholdMember withTargets({required bool share, int? kcal, int? protein}) =>
       HouseholdMember(
@@ -45,6 +50,7 @@ class HouseholdMember {
         diet: diet,
         dislikes: dislikes,
         allergies: allergies,
+        logForMe: logForMe,
       );
 
   PlanFor toPlanFor() => PlanFor(
@@ -63,6 +69,9 @@ class HouseholdMember {
       };
 }
 
+/// People who share something: a couple, a flat, gym buddies. Someone may be
+/// in several, and each says what it shares ([shares]). The server and the
+/// code call every one of them a household, after the first kind there was.
 class Household {
   const Household({
     required this.id,
@@ -70,6 +79,12 @@ class Household {
     required this.cadence,
     required this.members,
     this.pantry = const <String>[],
+    this.emoji = '🏠',
+    this.shares = const <SharedThing>{
+      SharedThing.meals,
+      SharedThing.shopping,
+      SharedThing.chores,
+    },
   });
 
   final String id;
@@ -79,6 +94,32 @@ class Household {
 
   /// Things usually at home, left off generated lists.
   final List<String> pantry;
+  final String emoji;
+  final Set<SharedThing> shares;
+
+  /// Whether anyone but the user is in it.
+  bool get together => members.length > 1;
+
+  Iterable<String> get memberIds =>
+      members.map((HouseholdMember m) => m.userId);
+
+  Household copyWith({
+    String? name,
+    String? emoji,
+    Set<SharedThing>? shares,
+    ShoppingCadence? cadence,
+    List<String>? pantry,
+    List<HouseholdMember>? members,
+  }) =>
+      Household(
+        id: id,
+        name: name ?? this.name,
+        emoji: emoji ?? this.emoji,
+        shares: shares ?? this.shares,
+        cadence: cadence ?? this.cadence,
+        pantry: pantry ?? this.pantry,
+        members: members ?? this.members,
+      );
 
   HouseholdMember? member(String userId) {
     for (final HouseholdMember m in members) {
@@ -91,7 +132,12 @@ class Household {
 /// What a household holds, in the numbers shown before a plan is taken
 /// along, left or deleted.
 class HouseholdContents {
-  const HouseholdContents({this.planned = 0, this.recipes = 0, this.lists = 0});
+  const HouseholdContents({
+    this.planned = 0,
+    this.recipes = 0,
+    this.lists = 0,
+    this.chores = 0,
+  });
 
   /// Meals planned for today or later.
   final int planned;
@@ -100,12 +146,25 @@ class HouseholdContents {
   /// Open shopping lists with something on them.
   final int lists;
 
-  bool get isEmpty => planned == 0 && recipes == 0 && lists == 0;
+  /// Chores that come round, or are still to come.
+  final int chores;
+
+  bool get isEmpty =>
+      planned == 0 && recipes == 0 && lists == 0 && chores == 0;
+
+  /// The part of it that is about [things].
+  HouseholdContents only(Set<SharedThing> things) => HouseholdContents(
+        planned: things.contains(SharedThing.meals) ? planned : 0,
+        recipes: things.contains(SharedThing.meals) ? recipes : 0,
+        lists: things.contains(SharedThing.shopping) ? lists : 0,
+        chores: things.contains(SharedThing.chores) ? chores : 0,
+      );
 
   HouseholdContents operator +(HouseholdContents other) => HouseholdContents(
         planned: planned + other.planned,
         recipes: recipes + other.recipes,
         lists: lists + other.lists,
+        chores: chores + other.chores,
       );
 }
 
@@ -116,6 +175,12 @@ class HouseholdInvitePreview {
     required this.memberNames,
     this.contents = const HouseholdContents(),
     this.alreadyMember = false,
+    this.emoji = '🏠',
+    this.shares = const <SharedThing>{
+      SharedThing.meals,
+      SharedThing.shopping,
+      SharedThing.chores,
+    },
   });
 
   final String householdId;
@@ -127,10 +192,24 @@ class HouseholdInvitePreview {
 
   /// The user is in this household already.
   final bool alreadyMember;
+  final String emoji;
+  final Set<SharedThing> shares;
 }
 
-/// A household the user is in besides the one in front of them: the one
-/// they would leave by joining another, or one an earlier join left behind.
+/// What becomes of what someone has alone when they join a group that
+/// shares the same kind of thing.
+enum JoinChoice {
+  /// It moves into the group.
+  bring,
+
+  /// It stays a group of their own, next to the one joined.
+  keep,
+
+  /// It is deleted.
+  drop,
+}
+
+/// A group the user is in besides the one in front of them.
 class OtherHousehold {
   const OtherHousehold({
     required this.id,
@@ -198,18 +277,60 @@ class ShoppingLine {
       );
 }
 
+/// A planned meal someone entered for a member, as the group sees it.
+class LoggedMeal {
+  const LoggedMeal({required this.id, required this.userId, required this.by});
+
+  final String id;
+
+  /// Who ate it.
+  final String userId;
+
+  /// Who entered it.
+  final String by;
+}
+
+/// A meal someone entered for the user, waiting for this phone to put it
+/// into their diary — or, [withdrawn], to take it out again.
+class WaitingMeal {
+  const WaitingMeal({
+    required this.id,
+    required this.by,
+    required this.food,
+    this.withdrawn = false,
+  });
+
+  final String id;
+  final String by;
+
+  /// Written on somebody else's phone: read it with [handedFood].
+  final Map<String, dynamic> food;
+  final bool withdrawn;
+}
+
 /// The server side of households. Rules — who may see and change what —
 /// live in the database policies (`supabase/migrations/*_households.sql`).
 abstract class HouseholdBackend {
-  /// The user's household, created on first use: someone living alone has a
-  /// household of one.
-  Future<String> ensureHousehold();
+  /// Every group the user is in, the longest-standing first. Each
+  /// [SharedThing] is shared by at least one of them: where none does — on
+  /// first use, or after leaving — a group of the user's own is made for it,
+  /// so planning alone and planning together are the same thing.
+  Future<List<Household>> households();
 
   Future<Household> household(String householdId);
+
+  /// A new group with the user in it. Returns its id.
+  Future<String> createGroup({
+    required String name,
+    required String emoji,
+    required Set<SharedThing> shares,
+  });
 
   Future<void> updateHousehold(
     String householdId, {
     String? name,
+    String? emoji,
+    Set<SharedThing>? shares,
     ShoppingCadence? cadence,
     List<String>? pantry,
   });
@@ -223,19 +344,18 @@ abstract class HouseholdBackend {
   /// The user's households other than [householdId], oldest first.
   Future<List<OtherHousehold>> householdsBesides(String householdId);
 
-  /// Joins the household behind [code], which becomes the user's only one.
-  /// A household they were alone in goes: with [bring], its recipes, planned
-  /// meals and lists move into the one joined first. One they shared stays
-  /// with the others. Returns the id of the household joined.
-  Future<String> join(String code, {required bool bring});
+  /// Joins the group behind [code], next to the ones the user is in.
+  /// [mine] says what becomes of what they have alone, as far as the group
+  /// shares it too. Returns the id of the group joined.
+  Future<String> join(String code, {required JoinChoice mine});
 
-  /// Makes [householdId], which the user is in, their only household — what
-  /// [join] does to the others, for someone who joined before it did.
-  Future<void> settle(String householdId, {required bool bring});
+  /// Folds [fromId], which the user is alone in, into [intoId]: what both
+  /// share goes over with [bring], or is deleted.
+  Future<void> merge(String fromId, String intoId, {required bool bring});
 
   /// Takes the user out of [householdId]. The server hands ownership on to
   /// whoever has been in it longest; the plan and the lists stay with the
-  /// others. The user's next household is their previous one, or a new one.
+  /// others. A group nobody is left in is deleted.
   Future<void> leave(String householdId);
 
   Future<void> removeMember(String householdId, String userId);
@@ -262,6 +382,44 @@ abstract class HouseholdBackend {
   /// Moves items to another list of the same household — "next time".
   Future<void> moveItems(List<String> itemIds, String toListId);
 
+  // ── The task plan ──
+
+  Future<List<Chore>> chores(String householdId);
+
+  /// Stores [chore] (its id included), new or changed.
+  Future<void> saveChore(String householdId, Chore chore);
+  Future<void> removeChore(String choreId);
+
+  /// What was ticked from [from] to [to].
+  Future<List<ChoreTick>> choreTicks(String householdId, DayKey from, DayKey to);
+
+  /// Ticks a chore off for a day, in the user's name, or takes the tick
+  /// back, whoever made it. Ticked already, it stays as it is.
+  Future<void> setChoreDone(String householdId, String choreId, DayKey day,
+      {required bool done});
+
+  // ── Meals entered for others ──
+
+  /// Tells [userId]'s phone to put [food], their portion of the planned meal
+  /// [entryId], into their diary. The diary stays theirs: nothing of it is
+  /// read, and only their own phone writes to it. Returns the note's id, or
+  /// null when someone was faster.
+  Future<String?> logMealFor(
+      String householdId, String entryId, String userId, FoodEntry food);
+
+  /// Takes [logMealFor] back.
+  Future<void> withdrawMeal(String id);
+
+  /// For whom the planned meal [entryId] was entered by someone else.
+  Future<List<LoggedMeal>> mealsLoggedFor(String entryId);
+
+  /// What others entered for the user that no phone of theirs has taken.
+  Future<List<WaitingMeal>> waitingMeals();
+
+  /// [meal] has been dealt with as it was read. Changed since — withdrawn
+  /// while this phone was at it — it stays waiting.
+  Future<void> mealTaken(WaitingMeal meal);
+
   /// Fires on every change anyone in the household makes — the user's own
   /// included, as soon as the write is through rather than when its echo
   /// comes back.
@@ -279,6 +437,14 @@ const List<String> _rowTables = <String>[
   'shopping_lists',
   'shopping_items',
   'recipes',
+];
+
+/// The same, for the tables that came with groups: on a channel of their
+/// own, so a server without them cannot silence the plan and the list.
+const List<String> _groupTables = <String>[
+  'chores',
+  'chore_ticks',
+  'meals_logged_for',
 ];
 
 /// Every tick reloads the plan and the list, and realtime delivers in
@@ -341,49 +507,98 @@ class SupabaseHouseholdBackend implements HouseholdBackend {
     }
   }
 
+  Future<List<Household>>? _loading;
+
+  /// One load at a time: two that both find nothing would both make a
+  /// household.
   @override
-  Future<String> ensureHousehold() async {
-    final List<Map<String, dynamic>> rows = await _client
-        .from('household_members')
-        .select('household_id, joined_at')
-        .eq('user_id', userId)
-        .order('joined_at', ascending: false)
-        .limit(1);
-    if (rows.isNotEmpty) return rows.first['household_id'] as String;
-    return await _client.rpc('create_household') as String;
+  Future<List<Household>> households() =>
+      _loading ??= _households().whenComplete(() => _loading = null);
+
+  Future<List<Household>> _households() async {
+    final List<Household> found = await _load();
+    final Set<SharedThing> missing = SharedThing.values.toSet()
+      ..removeAll(found.expand((Household h) => h.shares));
+    if (missing.isEmpty) return found;
+    if (found.isEmpty) {
+      await _client.rpc('create_household');
+    } else {
+      await createGroup(name: '', emoji: '🏠', shares: missing);
+    }
+    return _load();
   }
 
   @override
-  Future<Household> household(String householdId) async {
-    final Map<String, dynamic> row = await _client
-        .from('households')
-        .select('id, name, cadence, pantry')
-        .eq('id', householdId)
-        .single();
+  Future<Household> household(String householdId) async =>
+      (await _load(householdId)).single;
+
+  /// The user's groups, or only [only].
+  Future<List<Household>> _load([String? only]) async {
+    final List<String> ids;
+    if (only != null) {
+      ids = <String>[only];
+    } else {
+      final List<Map<String, dynamic>> mine = await _client
+          .from('household_members')
+          .select('household_id')
+          .eq('user_id', userId)
+          .order('joined_at');
+      ids = <String>[
+        for (final Map<String, dynamic> m in mine) m['household_id'] as String,
+      ];
+    }
+    if (ids.isEmpty) return const <Household>[];
+    final List<Map<String, dynamic>> rows =
+        await _client.from('households').select().inFilter('id', ids);
     final List<Map<String, dynamic>> members = await _client
         .from('household_members')
         .select()
-        .eq('household_id', householdId)
+        .inFilter('household_id', ids)
         .order('joined_at');
     final List<Map<String, dynamic>> profiles = members.isEmpty
         ? const <Map<String, dynamic>>[]
         : await _client.from('profiles').select('id, display_name, emoji').inFilter(
-            'id', members.map((Map<String, dynamic> m) => m['user_id']).toList());
+            'id',
+            members.map((Map<String, dynamic> m) => m['user_id']).toSet().toList());
     final Map<String, Map<String, dynamic>> byId = <String, Map<String, dynamic>>{
       for (final Map<String, dynamic> p in profiles) p['id'] as String: p,
     };
-    return Household(
-      id: row['id'] as String,
-      name: row['name'] as String? ?? '',
-      cadence: ShoppingCadence.fromJson(
-          Map<String, dynamic>.from(row['cadence'] as Map? ?? const <String, dynamic>{})),
-      pantry: ((row['pantry'] as List?) ?? const <Object?>[]).whereType<String>().toList(),
-      members: <HouseholdMember>[
-        for (final Map<String, dynamic> m in members)
-          _member(m, byId[m['user_id'] as String]),
-      ],
-    );
+    return <Household>[
+      for (final Map<String, dynamic> row in rows)
+        Household(
+          id: row['id'] as String,
+          name: row['name'] as String? ?? '',
+          emoji: row['emoji'] as String? ?? '🏠',
+          shares: SharedThing.parse(row['shares']),
+          cadence: ShoppingCadence.fromJson(Map<String, dynamic>.from(
+              row['cadence'] as Map? ?? const <String, dynamic>{})),
+          pantry: ((row['pantry'] as List?) ?? const <Object?>[])
+              .whereType<String>()
+              .toList(),
+          members: <HouseholdMember>[
+            for (final Map<String, dynamic> m in members)
+              if (m['household_id'] == row['id'])
+                _member(m, byId[m['user_id'] as String]),
+          ],
+        ),
+    ]..sort((Household a, Household b) =>
+        ids.indexOf(a.id).compareTo(ids.indexOf(b.id)));
   }
+
+  @override
+  Future<String> createGroup({
+    required String name,
+    required String emoji,
+    required Set<SharedThing> shares,
+  }) async =>
+      await _client.rpc('create_group', params: <String, dynamic>{
+        'p_name': name,
+        'p_emoji': emoji,
+        'p_shares': _names(shares),
+      }) as String;
+
+  static List<String> _names(Set<SharedThing> things) =>
+      <String>[for (final SharedThing t in things) t.name];
 
   HouseholdMember _member(Map<String, dynamic> m, Map<String, dynamic>? profile) {
     final Map<String, dynamic> prefs =
@@ -401,6 +616,8 @@ class SupabaseHouseholdBackend implements HouseholdBackend {
       diet: prefs['diet'] as String?,
       dislikes: strings(prefs['dislikes']),
       allergies: strings(prefs['allergies']),
+      // A server without the column cannot pass a meal on either.
+      logForMe: m['log_for_me'] as bool? ?? false,
     );
   }
 
@@ -408,11 +625,15 @@ class SupabaseHouseholdBackend implements HouseholdBackend {
   Future<void> updateHousehold(
     String householdId, {
     String? name,
+    String? emoji,
+    Set<SharedThing>? shares,
     ShoppingCadence? cadence,
     List<String>? pantry,
   }) async {
     await _client.from('households').update(<String, dynamic>{
       if (name != null) 'name': name,
+      if (emoji != null) 'emoji': emoji,
+      if (shares != null) 'shares': _names(shares),
       if (cadence != null) 'cadence': cadence.toJson(),
       if (pantry != null) 'pantry': pantry,
     }).eq('id', householdId);
@@ -428,6 +649,7 @@ class SupabaseHouseholdBackend implements HouseholdBackend {
           'kcal_target': me.shareTargets ? me.kcalTarget : null,
           'protein_g': me.shareTargets ? me.proteinG : null,
           'preferences': me.preferencesJson(),
+          'log_for_me': me.logForMe,
         })
         .eq('household_id', householdId)
         .eq('user_id', userId);
@@ -454,6 +676,8 @@ class SupabaseHouseholdBackend implements HouseholdBackend {
       memberNames: _people(row['members']),
       contents: _contents(row),
       alreadyMember: row['member'] as bool? ?? false,
+      emoji: row['emoji'] as String? ?? '🏠',
+      shares: SharedThing.parse(row['shares']),
     );
   }
 
@@ -485,22 +709,24 @@ class SupabaseHouseholdBackend implements HouseholdBackend {
         planned: (row['planned'] as num?)?.toInt() ?? 0,
         recipes: (row['recipes'] as num?)?.toInt() ?? 0,
         lists: (row['lists'] as num?)?.toInt() ?? 0,
+        chores: (row['chores'] as num?)?.toInt() ?? 0,
       );
 
   @override
-  Future<String> join(String code, {required bool bring}) async {
-    final String id = await _client.rpc('join_household', params: <String, dynamic>{
+  Future<String> join(String code, {required JoinChoice mine}) async {
+    final String id = await _client.rpc('join_group', params: <String, dynamic>{
       'p_code': _normalize(code),
-      'p_mine': bring ? 'bring' : 'drop',
+      'p_mine': mine.name,
     }) as String;
     _touched();
     return id;
   }
 
   @override
-  Future<void> settle(String householdId, {required bool bring}) async {
-    await _client.rpc('settle_households', params: <String, dynamic>{
-      'p_household': householdId,
+  Future<void> merge(String fromId, String intoId, {required bool bring}) async {
+    await _client.rpc('merge_group', params: <String, dynamic>{
+      'p_from': fromId,
+      'p_into': intoId,
       'p_bring': bring,
     });
     _touched();
@@ -710,7 +936,144 @@ class SupabaseHouseholdBackend implements HouseholdBackend {
     _touched();
   }
 
-  /// Three channels, so one the server refuses — a table not yet in the
+  @override
+  Future<List<Chore>> chores(String householdId) async {
+    final List<Map<String, dynamic>> rows =
+        await _client.from('chores').select().eq('household_id', householdId);
+    _saw(rows);
+    return rows.map(Chore.fromJson).toList();
+  }
+
+  @override
+  Future<void> saveChore(String householdId, Chore chore) async {
+    await _client.from('chores').upsert(<String, dynamic>{
+      ...chore.toJson(),
+      'household_id': householdId,
+    });
+    _known.add(chore.id);
+    _touched();
+  }
+
+  @override
+  Future<void> removeChore(String choreId) async {
+    await _client.from('chores').delete().eq('id', choreId);
+    _touched();
+  }
+
+  @override
+  Future<List<ChoreTick>> choreTicks(
+      String householdId, DayKey from, DayKey to) async {
+    final List<Map<String, dynamic>> rows = await _client
+        .from('chore_ticks')
+        .select()
+        .eq('household_id', householdId)
+        .gte('day', from.toString())
+        .lte('day', to.toString());
+    _saw(rows);
+    return rows.map(ChoreTick.fromJson).toList();
+  }
+
+  @override
+  Future<void> setChoreDone(String householdId, String choreId, DayKey day,
+      {required bool done}) async {
+    if (done) {
+      await _client.from('chore_ticks').upsert(
+        <String, dynamic>{
+          'household_id': householdId,
+          'chore_id': choreId,
+          'day': day.toString(),
+          'done_by': userId,
+        },
+        onConflict: 'chore_id,day',
+        ignoreDuplicates: true,
+      );
+    } else {
+      await _client
+          .from('chore_ticks')
+          .delete()
+          .eq('chore_id', choreId)
+          .eq('day', day.toString());
+    }
+    _touched();
+  }
+
+  @override
+  Future<String?> logMealFor(String householdId, String entryId,
+      String forUser, FoodEntry food) async {
+    try {
+      final Map<String, dynamic> row = await _client
+          .from('meals_logged_for')
+          .insert(<String, dynamic>{
+            'household_id': householdId,
+            'entry_id': entryId,
+            'user_id': forUser,
+            'logged_by': userId,
+            'food': food.toPayload(),
+          })
+          .select('id')
+          .single();
+      _touched();
+      return row['id'] as String;
+    } on PostgrestException catch (error) {
+      // Somebody else entered it a moment ago.
+      if (error.code == '23505') return null;
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> withdrawMeal(String id) async {
+    await _client.from('meals_logged_for').update(
+        <String, dynamic>{'withdrawn': true, 'taken_at': null}).eq('id', id);
+    _touched();
+  }
+
+  @override
+  Future<List<LoggedMeal>> mealsLoggedFor(String entryId) async {
+    final List<Map<String, dynamic>> rows = await _client
+        .from('meals_logged_for')
+        .select('id, user_id, logged_by')
+        .eq('entry_id', entryId)
+        .eq('withdrawn', false);
+    return <LoggedMeal>[
+      for (final Map<String, dynamic> row in rows)
+        LoggedMeal(
+          id: row['id'] as String,
+          userId: row['user_id'] as String,
+          by: row['logged_by'] as String,
+        ),
+    ];
+  }
+
+  @override
+  Future<List<WaitingMeal>> waitingMeals() async {
+    final List<Map<String, dynamic>> rows = await _client
+        .from('meals_logged_for')
+        .select()
+        .eq('user_id', userId)
+        .isFilter('taken_at', null)
+        .order('created_at');
+    return <WaitingMeal>[
+      for (final Map<String, dynamic> row in rows)
+        WaitingMeal(
+          id: row['id'] as String,
+          by: row['logged_by'] as String,
+          food: Map<String, dynamic>.from(row['food'] as Map),
+          withdrawn: row['withdrawn'] as bool? ?? false,
+        ),
+    ];
+  }
+
+  @override
+  Future<void> mealTaken(WaitingMeal meal) => _client
+      .from('meals_logged_for')
+      .update(<String, dynamic>{
+        'taken_at': DateTime.now().toUtc().toIso8601String(),
+      })
+      .eq('id', meal.id)
+      .eq('withdrawn', meal.withdrawn);
+
+  /// Several channels, so one the server refuses — a table not yet in the
   /// publication — cannot silence the others:
   ///
   /// - inserts and updates of the household's rows, filtered by household;
@@ -723,23 +1086,27 @@ class SupabaseHouseholdBackend implements HouseholdBackend {
   Stream<void> changes(String householdId) {
     final _Ticks ticks = _ticks.putIfAbsent(householdId, _Ticks.new);
     _channels.putIfAbsent(householdId, () {
-      RealtimeChannel rows = _client.channel('household:$householdId');
-      for (final String table in _rowTables) {
-        rows = rows.onPostgresChanges(
-          event: PostgresChangeEvent.all,
-          schema: 'public',
-          table: table,
-          filter: PostgresChangeFilter(
-            type: PostgresChangeFilterType.eq,
-            column: 'household_id',
-            value: householdId,
-          ),
-          callback: (PostgresChangePayload change) {
-            _saw(<Map<String, dynamic>>[change.newRecord]);
-            ticks.add();
-          },
-        );
+      RealtimeChannel rowsOf(String topic, List<String> tables) {
+        RealtimeChannel rows = _client.channel('$topic:$householdId');
+        for (final String table in tables) {
+          rows = rows.onPostgresChanges(
+            event: PostgresChangeEvent.all,
+            schema: 'public',
+            table: table,
+            filter: PostgresChangeFilter(
+              type: PostgresChangeFilterType.eq,
+              column: 'household_id',
+              value: householdId,
+            ),
+            callback: (PostgresChangePayload change) {
+              _saw(<Map<String, dynamic>>[change.newRecord]);
+              ticks.add();
+            },
+          );
+        }
+        return rows;
       }
+
       final RealtimeChannel settings = _client
           .channel('household-settings:$householdId')
           .onPostgresChanges(
@@ -753,25 +1120,30 @@ class SupabaseHouseholdBackend implements HouseholdBackend {
             ),
             callback: (PostgresChangePayload _) => ticks.add(),
           );
-      RealtimeChannel deletions =
-          _client.channel('household-deletions:$householdId');
-      for (final String table in _rowTables) {
-        deletions = deletions.onPostgresChanges(
-          event: PostgresChangeEvent.delete,
-          schema: 'public',
-          table: table,
-          callback: (PostgresChangePayload change) {
-            if (change.oldRecord['id'] case final String id
-                when _known.remove(id)) {
-              ticks.add();
-            }
-          },
-        );
+      RealtimeChannel deletionsOf(String topic, List<String> tables) {
+        RealtimeChannel deletions = _client.channel('$topic:$householdId');
+        for (final String table in tables) {
+          deletions = deletions.onPostgresChanges(
+            event: PostgresChangeEvent.delete,
+            schema: 'public',
+            table: table,
+            callback: (PostgresChangePayload change) {
+              if (change.oldRecord['id'] case final String id
+                  when _known.remove(id)) {
+                ticks.add();
+              }
+            },
+          );
+        }
+        return deletions;
       }
+
       return <RealtimeChannel>[
-        rows.subscribe(),
+        rowsOf('household', _rowTables).subscribe(),
+        rowsOf('group', _groupTables).subscribe(),
         settings.subscribe(),
-        deletions.subscribe(),
+        deletionsOf('household-deletions', _rowTables).subscribe(),
+        deletionsOf('group-deletions', _groupTables).subscribe(),
       ];
     });
     return ticks.stream;
@@ -815,58 +1187,120 @@ class MemoryHouseholdBackend implements HouseholdBackend {
   final String emoji;
   final StreamController<void> _changes = StreamController<void>.broadcast();
 
-  Household? _household;
+  final Map<String, Household> _groups = <String, Household>{};
+
+  /// Which group a recipe, meal, list or chore belongs to.
+  final Map<String, String> _groupOf = <String, String>{};
   final Map<String, Recipe> _recipes = <String, Recipe>{};
   final Map<String, PlanEntry> _entries = <String, PlanEntry>{};
   final Map<String, ShoppingListInfo> _lists = <String, ShoppingListInfo>{};
   final Map<String, ShoppingLine> _items = <String, ShoppingLine>{};
+  final Map<String, Chore> _chores = <String, Chore>{};
+  final List<ChoreTick> _choreTicks = <ChoreTick>[];
+  final Map<String, (String entryId, String userId, WaitingMeal)> _handed =
+      <String, (String, String, WaitingMeal)>{};
+  final Set<String> _taken = <String>{};
   int _ids = 0;
 
   String _id(String prefix) => '$prefix-${++_ids}';
   void _changed() => _changes.add(null);
 
-  /// Test hook: someone else in the household.
-  void addMember(HouseholdMember member) {
-    final Household h = _household!;
-    _household = Household(
-      id: h.id,
-      name: h.name,
-      cadence: h.cadence,
-      pantry: h.pantry,
-      members: <HouseholdMember>[...h.members, member],
-    );
+  /// The rows of [all] that belong to [householdId].
+  Iterable<T> _of<T>(Map<String, T> all, String householdId) => all.entries
+      .where((MapEntry<String, T> e) => _groupOf[e.key] == householdId)
+      .map((MapEntry<String, T> e) => e.value);
+
+  /// Test hook: someone else in the group — the first one, unless told.
+  void addMember(HouseholdMember member, {String? to}) {
+    final Household h = _groups[to ?? _groups.keys.first]!;
+    _groups[h.id] =
+        h.copyWith(members: <HouseholdMember>[...h.members, member]);
     _changed();
   }
 
-  @override
+  /// Test hook: [by] ticks a chore off on their own phone.
+  void tickAs(String by, String choreId, DayKey day) {
+    _choreTicks.add(ChoreTick(choreId: choreId, day: day, by: by));
+    _changed();
+  }
+
+  /// Test hook: [by] enters a planned meal for the user on their own phone.
+  String handMeal(String by, String entryId, FoodEntry food) {
+    final String id = _id('handed');
+    _handed[id] =
+        (entryId, userId, WaitingMeal(id: id, by: by, food: food.toPayload()));
+    _changed();
+    return id;
+  }
+
+  Household _own(String id, String name, String emoji, Set<SharedThing> shares) =>
+      Household(
+        id: id,
+        name: name,
+        emoji: emoji,
+        shares: shares,
+        cadence: const WeeklyShopping(),
+        members: <HouseholdMember>[
+          HouseholdMember(
+              userId: userId,
+              displayName: displayName,
+              emoji: this.emoji,
+              owner: true),
+        ],
+      );
+
+  /// The first group, made if there is none: 'home'.
   Future<String> ensureHousehold() async {
-    _household ??= Household(
-      id: 'home',
-      name: '',
-      cadence: const WeeklyShopping(),
-      members: <HouseholdMember>[
-        HouseholdMember(userId: userId, displayName: displayName, emoji: emoji, owner: true),
-      ],
-    );
-    return _household!.id;
+    if (_groups.isEmpty) {
+      _groups['home'] = _own('home', '', '🏠', SharedThing.values.toSet());
+    }
+    return _groups.keys.first;
+  }
+
+  @override
+  Future<List<Household>> households() async {
+    await ensureHousehold();
+    final Set<SharedThing> missing = SharedThing.values.toSet()
+      ..removeAll(_groups.values.expand((Household h) => h.shares));
+    if (missing.isNotEmpty) {
+      final String id = _id('home');
+      _groups[id] = _own(id, '', '🏠', missing);
+    }
+    return _groups.values.toList();
   }
 
   @override
   Future<Household> household(String householdId) async {
     await ensureHousehold();
-    return _household!;
+    return _groups[householdId]!;
+  }
+
+  @override
+  Future<String> createGroup({
+    required String name,
+    required String emoji,
+    required Set<SharedThing> shares,
+  }) async {
+    await ensureHousehold();
+    final String id = _id('group');
+    _groups[id] = _own(id, name, emoji, shares);
+    _changed();
+    return id;
   }
 
   @override
   Future<void> updateHousehold(String householdId,
-      {String? name, ShoppingCadence? cadence, List<String>? pantry}) async {
-    final Household h = await household(householdId);
-    _household = Household(
-      id: h.id,
-      name: name ?? h.name,
-      cadence: cadence ?? h.cadence,
-      pantry: pantry ?? h.pantry,
-      members: h.members,
+      {String? name,
+      String? emoji,
+      Set<SharedThing>? shares,
+      ShoppingCadence? cadence,
+      List<String>? pantry}) async {
+    _groups[householdId] = (await household(householdId)).copyWith(
+      name: name,
+      emoji: emoji,
+      shares: shares,
+      cadence: cadence,
+      pantry: pantry,
     );
     _changed();
   }
@@ -874,30 +1308,25 @@ class MemoryHouseholdBackend implements HouseholdBackend {
   @override
   Future<void> updateMembership(String householdId, HouseholdMember me) async {
     final Household h = await household(householdId);
-    _household = Household(
-      id: h.id,
-      name: h.name,
-      cadence: h.cadence,
-      pantry: h.pantry,
-      members: <HouseholdMember>[
-        for (final HouseholdMember m in h.members)
-          if (m.userId == userId)
-            HouseholdMember(
-              userId: m.userId,
-              displayName: m.displayName,
-              emoji: m.emoji,
-              owner: m.owner,
-              shareTargets: me.shareTargets,
-              kcalTarget: me.shareTargets ? me.kcalTarget : null,
-              proteinG: me.shareTargets ? me.proteinG : null,
-              diet: me.diet,
-              dislikes: me.dislikes,
-              allergies: me.allergies,
-            )
-          else
-            m,
-      ],
-    );
+    _groups[householdId] = h.copyWith(members: <HouseholdMember>[
+      for (final HouseholdMember m in h.members)
+        if (m.userId == userId)
+          HouseholdMember(
+            userId: m.userId,
+            displayName: m.displayName,
+            emoji: m.emoji,
+            owner: m.owner,
+            shareTargets: me.shareTargets,
+            kcalTarget: me.shareTargets ? me.kcalTarget : null,
+            proteinG: me.shareTargets ? me.proteinG : null,
+            diet: me.diet,
+            dislikes: me.dislikes,
+            allergies: me.allergies,
+            logForMe: me.logForMe,
+          )
+        else
+          m,
+    ]);
     _changed();
   }
 
@@ -907,63 +1336,90 @@ class MemoryHouseholdBackend implements HouseholdBackend {
   @override
   Future<HouseholdInvitePreview?> previewInvite(String code) async => null;
 
-  /// In memory there is the one household.
   @override
   Future<List<OtherHousehold>> householdsBesides(String householdId) async =>
-      const <OtherHousehold>[];
+      <OtherHousehold>[
+        for (final Household h in _groups.values)
+          if (h.id != householdId)
+            OtherHousehold(
+              id: h.id,
+              otherNames: <String>[
+                for (final HouseholdMember m in h.members)
+                  if (m.userId != userId) '${m.emoji} ${m.displayName}',
+              ],
+              contents: HouseholdContents(
+                planned: _of(_entries, h.id).length,
+                recipes: _of(_recipes, h.id).length,
+                lists: _of(_lists, h.id).length,
+                chores: _of(_chores, h.id).length,
+              ),
+            ),
+      ];
 
   @override
-  Future<String> join(String code, {required bool bring}) async =>
+  Future<String> join(String code, {required JoinChoice mine}) async =>
       throw StateError('invalid invite');
 
   @override
-  Future<void> settle(String householdId, {required bool bring}) async {}
+  Future<void> merge(String fromId, String intoId, {required bool bring}) async {
+    if (bring) {
+      _groupOf.updateAll((String _, String group) => group == fromId ? intoId : group);
+    }
+    _remove(fromId);
+    _changed();
+  }
 
-  /// The plan and the lists stay with the others; the user starts over in
-  /// a household of their own.
+  void _remove(String householdId) {
+    _groups.remove(householdId);
+    bool gone(String id, Object? _) => _groupOf[id] == householdId;
+    _items.removeWhere(
+        (String _, ShoppingLine l) => _groupOf[l.listId] == householdId);
+    _recipes.removeWhere(gone);
+    _entries.removeWhere(gone);
+    _lists.removeWhere(gone);
+    _chores.removeWhere(gone);
+  }
+
+  /// The plan and the lists stay with the others; on this phone they go.
   @override
   Future<void> leave(String householdId) async {
-    _household = null;
-    _recipes.clear();
-    _entries.clear();
-    _lists.clear();
-    _items.clear();
+    _remove(householdId);
     _changed();
   }
 
   @override
   Future<void> removeMember(String householdId, String memberId) async {
     final Household h = await household(householdId);
-    _household = Household(
-      id: h.id,
-      name: h.name,
-      cadence: h.cadence,
-      pantry: h.pantry,
-      members: h.members.where((HouseholdMember m) => m.userId != memberId).toList(),
-    );
+    _groups[householdId] = h.copyWith(
+        members:
+            h.members.where((HouseholdMember m) => m.userId != memberId).toList());
     _changed();
   }
 
   @override
   Future<Map<String, Recipe>> recipes(String householdId) async =>
-      Map<String, Recipe>.of(_recipes);
+      <String, Recipe>{
+        for (final Recipe r in _of(_recipes, householdId)) r.id: r,
+      };
 
   @override
   Future<Recipe> saveRecipe(String householdId, Recipe recipe, {bool fromAi = false}) async {
     _recipes[recipe.id] = recipe;
+    _groupOf[recipe.id] = householdId;
     _changed();
     return recipe;
   }
 
   @override
   Future<List<PlanEntry>> plan(String householdId, DayKey from, DayKey to) async =>
-      _entries.values
+      _of(_entries, householdId)
           .where((PlanEntry e) => !e.day.isBefore(from) && !e.day.isAfter(to))
           .toList();
 
   @override
   Future<void> saveEntry(String householdId, PlanEntry entry) async {
     _entries[entry.id] = entry;
+    _groupOf[entry.id] = householdId;
     _changed();
   }
 
@@ -975,7 +1431,7 @@ class MemoryHouseholdBackend implements HouseholdBackend {
 
   @override
   Future<List<ShoppingListInfo>> openLists(String householdId) async =>
-      _lists.values.where((ShoppingListInfo l) => !l.done).toList()
+      _of(_lists, householdId).where((ShoppingListInfo l) => !l.done).toList()
         ..sort((ShoppingListInfo a, ShoppingListInfo b) =>
             a.period.start.compareTo(b.period.start));
 
@@ -985,6 +1441,7 @@ class MemoryHouseholdBackend implements HouseholdBackend {
     final ShoppingListInfo list =
         ShoppingListInfo(id: _id('list'), title: title, period: period);
     _lists[list.id] = list;
+    _groupOf[list.id] = householdId;
     _changed();
     return list;
   }
@@ -1060,6 +1517,95 @@ class MemoryHouseholdBackend implements HouseholdBackend {
       );
     }
     _changed();
+  }
+
+  @override
+  Future<List<Chore>> chores(String householdId) async =>
+      _of(_chores, householdId).toList();
+
+  @override
+  Future<void> saveChore(String householdId, Chore chore) async {
+    _chores[chore.id] = chore;
+    _groupOf[chore.id] = householdId;
+    _changed();
+  }
+
+  @override
+  Future<void> removeChore(String choreId) async {
+    _chores.remove(choreId);
+    _choreTicks.removeWhere((ChoreTick t) => t.choreId == choreId);
+    _changed();
+  }
+
+  @override
+  Future<List<ChoreTick>> choreTicks(
+          String householdId, DayKey from, DayKey to) async =>
+      _choreTicks
+          .where((ChoreTick t) =>
+              _groupOf[t.choreId] == householdId &&
+              !t.day.isBefore(from) &&
+              !t.day.isAfter(to))
+          .toList();
+
+  @override
+  Future<void> setChoreDone(String householdId, String choreId, DayKey day,
+      {required bool done}) async {
+    bool same(ChoreTick t) => t.choreId == choreId && t.day == day;
+    if (!done) {
+      _choreTicks.removeWhere(same);
+    } else if (!_choreTicks.any(same)) {
+      _choreTicks.add(ChoreTick(choreId: choreId, day: day, by: userId));
+    }
+    _changed();
+  }
+
+  @override
+  Future<String?> logMealFor(String householdId, String entryId,
+      String forUser, FoodEntry food) async {
+    final bool already = _handed.values.any(
+        ((String, String, WaitingMeal) h) =>
+            h.$1 == entryId && h.$2 == forUser && !h.$3.withdrawn);
+    if (already) return null;
+    final String id = _id('handed');
+    _handed[id] = (
+      entryId,
+      forUser,
+      WaitingMeal(id: id, by: userId, food: food.toPayload()),
+    );
+    _changed();
+    return id;
+  }
+
+  @override
+  Future<void> withdrawMeal(String id) async {
+    final (String entryId, String forUser, WaitingMeal meal) = _handed[id]!;
+    _handed[id] = (
+      entryId,
+      forUser,
+      WaitingMeal(id: id, by: meal.by, food: meal.food, withdrawn: true),
+    );
+    _taken.remove(id);
+    _changed();
+  }
+
+  @override
+  Future<List<LoggedMeal>> mealsLoggedFor(String entryId) async => <LoggedMeal>[
+        for (final (String entry, String forUser, WaitingMeal meal)
+            in _handed.values)
+          if (entry == entryId && !meal.withdrawn)
+            LoggedMeal(id: meal.id, userId: forUser, by: meal.by),
+      ];
+
+  @override
+  Future<List<WaitingMeal>> waitingMeals() async => <WaitingMeal>[
+        for (final (String _, String forUser, WaitingMeal meal)
+            in _handed.values)
+          if (forUser == userId && !_taken.contains(meal.id)) meal,
+      ];
+
+  @override
+  Future<void> mealTaken(WaitingMeal meal) async {
+    if (_handed[meal.id]?.$3.withdrawn == meal.withdrawn) _taken.add(meal.id);
   }
 
   @override

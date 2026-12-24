@@ -53,8 +53,8 @@ FeedEvent { id, author, timestamp, type, payload, visibility,
 Events fold by the phone's time, then id. `FeedWriter` keeps one device's
 timestamps strictly increasing, so two events written in the same instant
 (a challenge's public view and its private twin) fold in the order they were
-written, on every device. Meal plans and shopping lists are the exception to
-the log: they are edited by several people at once, so they are ordinary
+written, on every device. Meal plans, shopping lists and chores are the exception
+to the log: they are edited by several people at once, so they are ordinary
 rows ([`backend.md`](backend.md#households)).
 
 ## Layers

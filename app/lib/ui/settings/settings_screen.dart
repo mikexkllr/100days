@@ -15,6 +15,7 @@ import '../../l10n/l10n.dart';
 import '../../state/providers.dart';
 import '../../state/sign_out.dart';
 import '../../theme/theme.dart';
+import '../groups/groups_screen.dart';
 import '../widgets/app_card.dart';
 import 'ai_screen.dart';
 import 'habits_editor_screen.dart';
@@ -133,6 +134,18 @@ class SettingsScreen extends ConsumerWidget {
               MaterialPageRoute<void>(
                 builder: (BuildContext context) =>
                     const SocialSettingsScreen(),
+              ),
+            ),
+          ),
+          _Row(
+            key: const Key('settings-groups'),
+            icon: Icons.group_work_outlined,
+            iconColor: AppColors.social,
+            title: l10n.groupsTitle,
+            subtitle: l10n.groupsSettingsSub,
+            onTap: () => Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(
+                builder: (BuildContext context) => const GroupsScreen(),
               ),
             ),
           ),
@@ -653,6 +666,7 @@ class _LanguageRow extends ConsumerWidget {
 
 class _Row extends StatelessWidget {
   const _Row({
+    super.key,
     required this.icon,
     required this.title,
     required this.subtitle,

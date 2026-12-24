@@ -101,6 +101,10 @@ The interesting part of the app needs two accounts — two phones, anywhere:
    from the plan and tick things off on both phones. Plan a meal on phone B
    first: joining then shows both plans and asks whether B's comes along,
    and afterwards both phones show one week with both meals in it.
+6. Open a meal of today on phone A, pick both of you under "Who ate this?" and
+   enter it: it lands in phone B's diary, marked with who entered it.
+7. **Plan → Chores**: add one for today, tick it on phone B — with the
+   household habit in the challenge, it checks itself in on both.
 
 Without a second account everything works except the social part.
 

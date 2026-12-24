@@ -27,6 +27,7 @@ class HabitsStep extends ConsumerWidget {
     HabitCategory.sleep,
     HabitCategory.water,
     HabitCategory.journaling,
+    HabitCategory.household,
   ];
 
   @override

@@ -167,7 +167,8 @@ and then silence. The wording is in the ARB files (`push…`).
 He reads and changes through tools: `get_today`, `check_in`, `get_diary`,
 `log_food`, `remove_food`, `eat_planned`, `get_meal_plan`, `get_recipe`,
 `set_meal`, `remove_meal`, `get_shopping_list`, `add_to_list`,
-`remove_from_list`, `make_list_from_plan`, `get_training`, `get_friends`.
+`remove_from_list`, `make_list_from_plan`, `get_chores`, `add_chore`,
+`complete_chore`, `get_training`, `get_friends`.
 He does not send anything to friends, change settings or targets, or log a
 relapse. Diary entries he writes are labelled as AI estimates
 (`FoodSource.ai`); unlike a photo estimate they need no extra

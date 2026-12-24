@@ -121,6 +121,8 @@ class _BootstrapState extends ConsumerState<_Bootstrap>
   ProviderSubscription<Locale>? _locale;
   ProviderSubscription<AppPrefs>? _prefs;
   ProviderSubscription<void>? _sharedTargets;
+  final List<ProviderSubscription<void>> _groupSyncs =
+      <ProviderSubscription<void>>[];
   StreamSubscription<Uri>? _links;
   StreamSubscription<void>? _recoveries;
   Timer? _periodicSync;
@@ -149,6 +151,18 @@ class _BootstrapState extends ConsumerState<_Bootstrap>
               sharedTargetsSyncProvider,
               (void _, void __) {},
             );
+          }
+          // Chores done check the habit in, and meals others entered reach
+          // the diary, whatever screen the app is on.
+          if (_groupSyncs.isEmpty) {
+            for (final ProviderListenable<void> sync
+                in <ProviderListenable<void>>[
+              choreHabitSyncProvider,
+              waitingMealsSyncProvider,
+            ]) {
+              _groupSyncs.add(
+                  ref.listenManual<void>(sync, (void _, void __) {}));
+            }
           }
           _redeemPendingInvite();
           unawaited(ref.read(repositoryProvider).reportLeagueXp(snapshot));
@@ -290,6 +304,8 @@ class _BootstrapState extends ConsumerState<_Bootstrap>
             .read(appStateProvider.notifier)
             .refresh()
             .then((void _) {}, onError: (Object _) {}));
+        // What the others changed while the phone slept.
+        ref.read(householdChangesProvider.notifier).refresh();
       }
       _sync();
     }
@@ -439,6 +455,9 @@ class _BootstrapState extends ConsumerState<_Bootstrap>
     _locale?.close();
     _prefs?.close();
     _sharedTargets?.close();
+    for (final ProviderSubscription<void> sync in _groupSyncs) {
+      sync.close();
+    }
     unawaited(_links?.cancel());
     unawaited(_recoveries?.cancel());
     _periodicSync?.cancel();

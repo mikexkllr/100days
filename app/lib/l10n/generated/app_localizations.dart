@@ -3123,13 +3123,13 @@ abstract class AppLocalizations {
   /// No description provided for @householdInviteTitle.
   ///
   /// In en, this message translates to:
-  /// **'Invite to the household'**
+  /// **'Invite to the group'**
   String get householdInviteTitle;
 
   /// No description provided for @householdJoin.
   ///
   /// In en, this message translates to:
-  /// **'Join a household'**
+  /// **'Join a group'**
   String get householdJoin;
 
   /// No description provided for @householdJoinAction.
@@ -3141,7 +3141,7 @@ abstract class AppLocalizations {
   /// No description provided for @householdJoinBody.
   ///
   /// In en, this message translates to:
-  /// **'You will share the meal plan and the shopping list. Your diary stays private; your targets only if you choose to share them.'**
+  /// **'From then on you all see and change the same. Your diary stays private; your targets only go along if you share them.'**
   String get householdJoinBody;
 
   /// No description provided for @householdJoinTitle.
@@ -3153,13 +3153,13 @@ abstract class AppLocalizations {
   /// No description provided for @householdJoined.
   ///
   /// In en, this message translates to:
-  /// **'You are in. The plan is now shared.'**
+  /// **'You are in. From now on you plan together.'**
   String get householdJoined;
 
   /// No description provided for @householdJustYou.
   ///
   /// In en, this message translates to:
-  /// **'Just you — invite someone to plan together'**
+  /// **'Just you — invite someone to share this'**
   String get householdJustYou;
 
   /// No description provided for @householdListHint.
@@ -3177,13 +3177,13 @@ abstract class AppLocalizations {
   /// No description provided for @householdMeTitle.
   ///
   /// In en, this message translates to:
-  /// **'You in the household'**
+  /// **'You in this group'**
   String get householdMeTitle;
 
   /// No description provided for @householdMembersTitle.
   ///
   /// In en, this message translates to:
-  /// **'Who cooks and shops together'**
+  /// **'Who is in it'**
   String get householdMembersTitle;
 
   /// No description provided for @householdNoTarget.
@@ -3207,13 +3207,13 @@ abstract class AppLocalizations {
   /// No description provided for @householdSaved.
   ///
   /// In en, this message translates to:
-  /// **'Saved for the household.'**
+  /// **'Saved for the group.'**
   String get householdSaved;
 
   /// No description provided for @householdShareTargets.
   ///
   /// In en, this message translates to:
-  /// **'Share my targets with the household'**
+  /// **'Share my targets with the group'**
   String get householdShareTargets;
 
   /// No description provided for @householdShareTargetsNoPlan.
@@ -3231,7 +3231,7 @@ abstract class AppLocalizations {
   /// No description provided for @householdShareText.
   ///
   /// In en, this message translates to:
-  /// **'Plan our meals with me in 100 Days: {link} (or enter the household code {code})'**
+  /// **'Let\'s plan together in 100 Days: {link} (or enter the code {code})'**
   String householdShareText(String link, String code);
 
   /// No description provided for @householdSharesTarget.
@@ -3245,12 +3245,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'When you shop'**
   String get householdShoppingTitle;
-
-  /// No description provided for @householdTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Household'**
-  String get householdTitle;
 
   /// No description provided for @householdYou.
   ///
@@ -8483,49 +8477,49 @@ abstract class AppLocalizations {
   /// No description provided for @householdLeave.
   ///
   /// In en, this message translates to:
-  /// **'Leave household'**
+  /// **'Leave group'**
   String get householdLeave;
 
   /// No description provided for @householdLeaveBody.
   ///
   /// In en, this message translates to:
-  /// **'The plan, the recipes and the lists stay with the others. You start over with a household of your own and can be invited back any time.'**
+  /// **'What you planned together stays with the others. You can be invited back any time.'**
   String get householdLeaveBody;
 
   /// No description provided for @householdLeaveFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not leave the household. Check your connection and try again.'**
+  /// **'Could not leave the group. Check your connection and try again.'**
   String get householdLeaveFailed;
 
   /// No description provided for @householdLeaveTitle.
   ///
   /// In en, this message translates to:
-  /// **'Leave the household?'**
+  /// **'Leave the group?'**
   String get householdLeaveTitle;
 
   /// No description provided for @householdLeft.
   ///
   /// In en, this message translates to:
-  /// **'You left the household.'**
+  /// **'You left the group.'**
   String get householdLeft;
 
   /// No description provided for @householdLoadFailed.
   ///
   /// In en, this message translates to:
-  /// **'The household could not be loaded.'**
+  /// **'Your groups could not be loaded.'**
   String get householdLoadFailed;
 
   /// No description provided for @householdRemoveBody.
   ///
   /// In en, this message translates to:
-  /// **'They will no longer see the plan and the list. With an invite they can join again.'**
+  /// **'They will no longer see what you share here. With an invite they can join again.'**
   String get householdRemoveBody;
 
   /// No description provided for @householdRemoveTitle.
   ///
   /// In en, this message translates to:
-  /// **'Remove {name} from the household?'**
+  /// **'Remove {name} from the group?'**
   String householdRemoveTitle(String name);
 
   /// No description provided for @householdSaveFailed.
@@ -9472,49 +9466,49 @@ abstract class AppLocalizations {
   /// No description provided for @householdMembersSub.
   ///
   /// In en, this message translates to:
-  /// **'One household, one plan: everyone here sees and changes the same meal plan and the same shopping list.'**
+  /// **'Everyone here sees and changes the same, live.'**
   String get householdMembersSub;
 
   /// No description provided for @householdTogetherTitle.
   ///
   /// In en, this message translates to:
-  /// **'Plan together'**
+  /// **'Get someone in'**
   String get householdTogetherTitle;
 
   /// No description provided for @householdTogetherSub.
   ///
   /// In en, this message translates to:
-  /// **'Invite someone into this household — or join another one with a code.'**
+  /// **'Your partner, your flat, your gym buddies.'**
   String get householdTogetherSub;
 
   /// No description provided for @householdInviteSub.
   ///
   /// In en, this message translates to:
-  /// **'Whoever redeems the code plans along in this plan, and can bring their own.'**
+  /// **'Whoever redeems the code shares everything switched on above with you, and can bring what they already have.'**
   String get householdInviteSub;
 
   /// No description provided for @householdJoinCodeBody.
   ///
   /// In en, this message translates to:
-  /// **'Enter the code you were given. Before you join you will see which plan counts and what becomes of yours.'**
+  /// **'Enter the code you were given. Before you join you will see what the group shares and what becomes of yours.'**
   String get householdJoinCodeBody;
 
   /// No description provided for @householdSharedWith.
   ///
   /// In en, this message translates to:
-  /// **'Shared plan with {names}'**
+  /// **'Shared with {names}'**
   String householdSharedWith(String names);
 
   /// No description provided for @householdJoinTheirs.
   ///
   /// In en, this message translates to:
-  /// **'The plan you will share'**
+  /// **'What you will share'**
   String get householdJoinTheirs;
 
   /// No description provided for @householdJoinTheirsNote.
   ///
   /// In en, this message translates to:
-  /// **'This household\'s plan stays as it is. From now on you plan along.'**
+  /// **'What the group has planned stays as it is.'**
   String get householdJoinTheirsNote;
 
   /// No description provided for @householdJoinTheirsEmpty.
@@ -9526,7 +9520,7 @@ abstract class AppLocalizations {
   /// No description provided for @householdJoinMine.
   ///
   /// In en, this message translates to:
-  /// **'The plan you have now'**
+  /// **'What you have on your own'**
   String get householdJoinMine;
 
   /// No description provided for @householdJoinMineNothing.
@@ -9544,37 +9538,31 @@ abstract class AppLocalizations {
   /// No description provided for @householdJoinBringSub.
   ///
   /// In en, this message translates to:
-  /// **'It is added to the shared plan. What is planned there already stays.'**
+  /// **'It is added to what the group has. What is there already stays.'**
   String get householdJoinBringSub;
 
   /// No description provided for @householdJoinDrop.
   ///
   /// In en, this message translates to:
-  /// **'Leave it behind'**
+  /// **'Delete it'**
   String get householdJoinDrop;
 
   /// No description provided for @householdJoinDropSub.
   ///
   /// In en, this message translates to:
-  /// **'It is deleted and cannot be brought back.'**
+  /// **'It cannot be brought back.'**
   String get householdJoinDropSub;
-
-  /// No description provided for @householdJoinLeaves.
-  ///
-  /// In en, this message translates to:
-  /// **'For this you leave the household with {names}. Its plan and lists stay with the others.'**
-  String householdJoinLeaves(String names);
 
   /// No description provided for @householdJoinActionDrop.
   ///
   /// In en, this message translates to:
-  /// **'Join and delete my plan'**
+  /// **'Join and delete mine'**
   String get householdJoinActionDrop;
 
   /// No description provided for @householdJoinedBrought.
   ///
   /// In en, this message translates to:
-  /// **'You are in. Your plan came along.'**
+  /// **'You are in, and what you had came along.'**
   String get householdJoinedBrought;
 
   /// No description provided for @householdJoinFailed.
@@ -9586,7 +9574,7 @@ abstract class AppLocalizations {
   /// No description provided for @householdAlreadyIn.
   ///
   /// In en, this message translates to:
-  /// **'You are in this household already.'**
+  /// **'You are in this group already.'**
   String get householdAlreadyIn;
 
   /// No description provided for @householdPlannedCount.
@@ -9610,25 +9598,25 @@ abstract class AppLocalizations {
   /// No description provided for @householdLeftoverTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your own plan is still waiting'**
+  /// **'You have more on your own'**
   String get householdLeftoverTitle;
 
   /// No description provided for @householdLeftoverBody.
   ///
   /// In en, this message translates to:
-  /// **'This is what you had planned before you joined this household. Right now nobody sees it.'**
+  /// **'Only you see this. You can bring it into this group.'**
   String get householdLeftoverBody;
 
   /// No description provided for @householdLeftoverBring.
   ///
   /// In en, this message translates to:
-  /// **'Bring it into this household'**
+  /// **'Bring it into this group'**
   String get householdLeftoverBring;
 
   /// No description provided for @householdLeftoverDropTitle.
   ///
   /// In en, this message translates to:
-  /// **'Delete your own plan?'**
+  /// **'Delete what is only yours?'**
   String get householdLeftoverDropTitle;
 
   /// No description provided for @householdLeftoverDropBody.
@@ -9640,14 +9628,566 @@ abstract class AppLocalizations {
   /// No description provided for @householdLeftoverBrought.
   ///
   /// In en, this message translates to:
-  /// **'Your plan is in the household now.'**
+  /// **'It is in the group now.'**
   String get householdLeftoverBrought;
 
   /// No description provided for @householdLeftoverDropped.
   ///
   /// In en, this message translates to:
-  /// **'Your own plan is deleted.'**
+  /// **'Deleted.'**
   String get householdLeftoverDropped;
+
+  /// No description provided for @householdJoinKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it to myself'**
+  String get householdJoinKeep;
+
+  /// No description provided for @householdJoinKeepSub.
+  ///
+  /// In en, this message translates to:
+  /// **'It stays separate, only yours. You can switch between the two.'**
+  String get householdJoinKeepSub;
+
+  /// No description provided for @householdJoinOthersStay.
+  ///
+  /// In en, this message translates to:
+  /// **'You stay in your other groups. Nothing changes there.'**
+  String get householdJoinOthersStay;
+
+  /// No description provided for @householdChoreCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 chore} other{{count} chores}}'**
+  String householdChoreCount(int count);
+
+  /// No description provided for @householdLogForMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Others may enter meals for me'**
+  String get householdLogForMe;
+
+  /// No description provided for @householdLogForMeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Whoever ticks you off after a shared meal puts your portion into your diary. They never see the diary itself.'**
+  String get householdLogForMeSub;
+
+  /// No description provided for @groupsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Together'**
+  String get groupsTitle;
+
+  /// No description provided for @groupsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your meal plan, shopping list and chores with whoever you like. Every group has its own.'**
+  String get groupsSub;
+
+  /// No description provided for @groupsSettingsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner, flat, gym buddies: who shares what'**
+  String get groupsSettingsSub;
+
+  /// No description provided for @groupsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New group'**
+  String get groupsNew;
+
+  /// No description provided for @groupsCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create group'**
+  String get groupsCreate;
+
+  /// No description provided for @groupName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get groupName;
+
+  /// No description provided for @groupNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Us two'**
+  String get groupNameHint;
+
+  /// No description provided for @groupNameMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the group a name.'**
+  String get groupNameMissing;
+
+  /// No description provided for @groupJustMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Just me'**
+  String get groupJustMe;
+
+  /// No description provided for @groupPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Us two'**
+  String get groupPartner;
+
+  /// No description provided for @groupFlat.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat'**
+  String get groupFlat;
+
+  /// No description provided for @groupFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get groupFamily;
+
+  /// No description provided for @groupGym.
+  ///
+  /// In en, this message translates to:
+  /// **'Gym buddies'**
+  String get groupGym;
+
+  /// No description provided for @groupCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get groupCustom;
+
+  /// No description provided for @groupSharesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What you share'**
+  String get groupSharesTitle;
+
+  /// No description provided for @groupSharesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Switched off, it disappears from the group for everyone. Nothing is deleted.'**
+  String get groupSharesSub;
+
+  /// No description provided for @groupSharesLast.
+  ///
+  /// In en, this message translates to:
+  /// **'A group shares at least one thing.'**
+  String get groupSharesLast;
+
+  /// No description provided for @groupDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete group'**
+  String get groupDelete;
+
+  /// No description provided for @groupDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the group?'**
+  String get groupDeleteTitle;
+
+  /// No description provided for @groupDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You are the only one in it. Everything planned in it is deleted for good.'**
+  String get groupDeleteBody;
+
+  /// No description provided for @groupDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'The group is deleted.'**
+  String get groupDeleted;
+
+  /// No description provided for @groupGone.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not in this group any more.'**
+  String get groupGone;
+
+  /// No description provided for @sharedMeals.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal plan'**
+  String get sharedMeals;
+
+  /// No description provided for @sharedMealsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'The week\'s meals, portioned for everyone'**
+  String get sharedMealsSub;
+
+  /// No description provided for @sharedShopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping list'**
+  String get sharedShopping;
+
+  /// No description provided for @sharedShoppingSub.
+  ///
+  /// In en, this message translates to:
+  /// **'One list, ticked off by whoever is at the shop'**
+  String get sharedShoppingSub;
+
+  /// No description provided for @sharedChores.
+  ///
+  /// In en, this message translates to:
+  /// **'Chores'**
+  String get sharedChores;
+
+  /// No description provided for @sharedChoresSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Who does what and when, ticked off every day'**
+  String get sharedChoresSub;
+
+  /// No description provided for @planTabChores.
+  ///
+  /// In en, this message translates to:
+  /// **'Chores'**
+  String get planTabChores;
+
+  /// No description provided for @habitHousehold.
+  ///
+  /// In en, this message translates to:
+  /// **'Household'**
+  String get habitHousehold;
+
+  /// No description provided for @habitHouseholdBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Do today\'s chores. Ticks itself once they are all done.'**
+  String get habitHouseholdBlurb;
+
+  /// No description provided for @choresToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Chores today'**
+  String get choresToday;
+
+  /// No description provided for @choresProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String choresProgress(int done, int total);
+
+  /// No description provided for @choresOpenPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the chores plan'**
+  String get choresOpenPlan;
+
+  /// No description provided for @choresAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a chore'**
+  String get choresAdd;
+
+  /// No description provided for @choresAddOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a chore on {day}'**
+  String choresAddOn(String day);
+
+  /// No description provided for @choresNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned'**
+  String get choresNone;
+
+  /// No description provided for @choresEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No chores yet'**
+  String get choresEmptyTitle;
+
+  /// No description provided for @choresEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan who vacuums, cooks or takes out the bins on which day. Then tick it off every day.'**
+  String get choresEmptyBody;
+
+  /// No description provided for @choresHabitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it part of your 100 days'**
+  String get choresHabitTitle;
+
+  /// No description provided for @choresHabitBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the Household habit. It ticks itself as soon as your chores for the day are done.'**
+  String get choresHabitBody;
+
+  /// No description provided for @choresHabitAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the habit'**
+  String get choresHabitAction;
+
+  /// No description provided for @choreDoneBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Done by {name}'**
+  String choreDoneBy(String name);
+
+  /// No description provided for @choreDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get choreDone;
+
+  /// No description provided for @choreFor.
+  ///
+  /// In en, this message translates to:
+  /// **'For {names}'**
+  String choreFor(String names);
+
+  /// No description provided for @choreForAnyone.
+  ///
+  /// In en, this message translates to:
+  /// **'Whoever gets to it'**
+  String get choreForAnyone;
+
+  /// No description provided for @choreYou.
+  ///
+  /// In en, this message translates to:
+  /// **'you'**
+  String get choreYou;
+
+  /// No description provided for @choreYouDid.
+  ///
+  /// In en, this message translates to:
+  /// **'you'**
+  String get choreYouDid;
+
+  /// No description provided for @choreNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New chore'**
+  String get choreNew;
+
+  /// No description provided for @choreEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit chore'**
+  String get choreEdit;
+
+  /// No description provided for @choreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What needs doing?'**
+  String get choreTitle;
+
+  /// No description provided for @choreTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. vacuum the living room'**
+  String get choreTitleHint;
+
+  /// No description provided for @choreTitleMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Say what needs doing.'**
+  String get choreTitleMissing;
+
+  /// No description provided for @choreWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When?'**
+  String get choreWhen;
+
+  /// No description provided for @choreOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Once'**
+  String get choreOnce;
+
+  /// No description provided for @choreDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get choreDaily;
+
+  /// No description provided for @choreWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'On weekdays'**
+  String get choreWeekly;
+
+  /// No description provided for @choreInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Every few days'**
+  String get choreInterval;
+
+  /// No description provided for @choreEveryNDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {days} days'**
+  String choreEveryNDays(int days);
+
+  /// No description provided for @choreOnDay.
+  ///
+  /// In en, this message translates to:
+  /// **'On {day}'**
+  String choreOnDay(String day);
+
+  /// No description provided for @choreFromDay.
+  ///
+  /// In en, this message translates to:
+  /// **'From {day}'**
+  String choreFromDay(String day);
+
+  /// No description provided for @choreWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Who does it?'**
+  String get choreWho;
+
+  /// No description provided for @choreWhoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody picked: whoever gets to it.'**
+  String get choreWhoHint;
+
+  /// No description provided for @choreDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{title}”?'**
+  String choreDeleteTitle(String title);
+
+  /// No description provided for @choreDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It disappears from every day, for the whole group.'**
+  String get choreDeleteBody;
+
+  /// No description provided for @choreIdeaVacuum.
+  ///
+  /// In en, this message translates to:
+  /// **'Vacuum'**
+  String get choreIdeaVacuum;
+
+  /// No description provided for @choreIdeaMop.
+  ///
+  /// In en, this message translates to:
+  /// **'Mop the floor'**
+  String get choreIdeaMop;
+
+  /// No description provided for @choreIdeaBathroom.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean the bathroom'**
+  String get choreIdeaBathroom;
+
+  /// No description provided for @choreIdeaKitchen.
+  ///
+  /// In en, this message translates to:
+  /// **'Tidy the kitchen'**
+  String get choreIdeaKitchen;
+
+  /// No description provided for @choreIdeaDishes.
+  ///
+  /// In en, this message translates to:
+  /// **'Do the dishes'**
+  String get choreIdeaDishes;
+
+  /// No description provided for @choreIdeaLaundry.
+  ///
+  /// In en, this message translates to:
+  /// **'Laundry'**
+  String get choreIdeaLaundry;
+
+  /// No description provided for @choreIdeaBins.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out the bins'**
+  String get choreIdeaBins;
+
+  /// No description provided for @choreIdeaBeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the beds'**
+  String get choreIdeaBeds;
+
+  /// No description provided for @choreIdeaPlants.
+  ///
+  /// In en, this message translates to:
+  /// **'Water the plants'**
+  String get choreIdeaPlants;
+
+  /// No description provided for @choreIdeaCook.
+  ///
+  /// In en, this message translates to:
+  /// **'Cook'**
+  String get choreIdeaCook;
+
+  /// No description provided for @whoAteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who ate this?'**
+  String get whoAteTitle;
+
+  /// No description provided for @whoAteSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone you tick gets their own portion in their diary.'**
+  String get whoAteSub;
+
+  /// No description provided for @whoAteLog.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Enter for 1 person} other{Enter for {count} people}}'**
+  String whoAteLog(int count);
+
+  /// No description provided for @whoAteLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'Entered for {names}.'**
+  String whoAteLogged(String names);
+
+  /// No description provided for @whoAteRefuses.
+  ///
+  /// In en, this message translates to:
+  /// **'{names} would rather enter meals themselves.'**
+  String whoAteRefuses(String names);
+
+  /// No description provided for @whoAteWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Take back the entry for {name}'**
+  String whoAteWithdraw(String name);
+
+  /// No description provided for @whoAteWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken back for {name}.'**
+  String whoAteWithdrawn(String name);
+
+  /// No description provided for @diaryEnteredBy.
+  ///
+  /// In en, this message translates to:
+  /// **'entered by {name}'**
+  String diaryEnteredBy(String name);
+
+  /// No description provided for @funkiChoreAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Chore: {title}'**
+  String funkiChoreAdded(String title);
+
+  /// No description provided for @funkiChoreDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done: {title}'**
+  String funkiChoreDone(String title);
+
+  /// No description provided for @diarySomeone.
+  ///
+  /// In en, this message translates to:
+  /// **'someone'**
+  String get diarySomeone;
 }
 
 class _AppLocalizationsDelegate

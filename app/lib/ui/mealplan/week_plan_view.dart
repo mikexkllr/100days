@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hundred_core/hundred_core.dart';
 
 import '../../data/app_repository.dart';
-import '../../data/household_backend.dart';
 import '../../ai/funki/funki.dart';
 import '../../ai/funki/funki_tools.dart';
 import '../../l10n/l10n.dart';
@@ -15,9 +14,8 @@ import '../funki/funki_widgets.dart';
 import '../nutrition/add_food_screen.dart';
 import '../nutrition/diary_view.dart';
 import '../widgets/app_card.dart';
-import 'household_join.dart';
+import '../groups/group_bar.dart';
 import 'household_load_error.dart';
-import 'household_screen.dart';
 import 'plan_week_sheet.dart';
 import 'recipe_sheet.dart';
 
@@ -52,14 +50,13 @@ class _WeekPlanViewState extends ConsumerState<WeekPlanView> {
         ref.watch(weekPlanProvider(_weekStart));
     final Map<String, Recipe> recipes =
         ref.watch(recipesProvider).valueOrNull ?? const <String, Recipe>{};
-    final Household? household = ref.watch(householdProvider).valueOrNull;
     final bool canPlan = ref.watch(mealPlannerProvider).valueOrNull != null;
     final DayKey today = DayKey.today();
 
     return RefreshIndicator(
       onRefresh: () async {
         // A household that failed to load stays failed until asked again.
-        if (ref.read(householdIdProvider).hasError) retryHousehold(ref);
+        if (ref.read(myGroupsProvider).hasError) retryHousehold(ref);
         ref.invalidate(weekPlanProvider(_weekStart));
         try {
           await ref.read(weekPlanProvider(_weekStart).future);
@@ -75,12 +72,7 @@ class _WeekPlanViewState extends ConsumerState<WeekPlanView> {
             widget.leading!,
             const SizedBox(height: AppSpacing.sm),
           ],
-          if (household != null)
-            _HouseholdBar(
-              household: household,
-              me: ref.watch(repositoryProvider).userId,
-            ),
-          const HouseholdLeftoverCard(),
+          const GroupBar(SharedThing.meals),
           const SizedBox(height: AppSpacing.sm),
           Row(
             children: <Widget>[
@@ -167,64 +159,6 @@ class _WeekPlanViewState extends ConsumerState<WeekPlanView> {
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Whose plan this is: the user's alone, or shared and with whom.
-class _HouseholdBar extends StatelessWidget {
-  const _HouseholdBar({required this.household, required this.me});
-
-  final Household household;
-  final String me;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = context.l10n;
-    return AppCard(
-      key: const Key('household-bar'),
-      onTap: () => Navigator.of(context).push<void>(
-        MaterialPageRoute<void>(
-          builder: (BuildContext context) => const HouseholdScreen(),
-        ),
-      ),
-      padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-      child: Row(
-        children: <Widget>[
-          for (final HouseholdMember m in household.members.take(5))
-            Padding(
-              padding: const EdgeInsets.only(right: 4),
-              child: EmojiAvatar(m.emoji, size: 28),
-            ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Text(
-              household.members.length == 1
-                  ? l10n.householdJustYou
-                  : (household.name.isEmpty
-                      ? l10n.householdSharedWith(<String>[
-                          for (final HouseholdMember m in household.members)
-                            if (m.userId != me) m.displayName,
-                        ].join(', '))
-                      : household.name),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-          ),
-          Text(
-            household.members.length == 1
-                ? l10n.householdInviteShort
-                : l10n.cadenceLabel(household.cadence),
-            style: Theme.of(context)
-                .textTheme
-                .bodySmall
-                ?.copyWith(color: AppColors.social),
-          ),
-          const Icon(Icons.chevron_right, color: AppColors.textTertiary),
         ],
       ),
     );

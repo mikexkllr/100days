@@ -16,7 +16,12 @@ An honest list. Anything under "Open" is not built yet.
 - Optional nutrition plan: computed or own calorie target, macro presets, food
   diary under Today with food table, photo, free-text parsing and barcode
   lookup
-- Households: shared week of meals and shopping list, live; AI week planning
+- Groups (partner, flat, gym buddies …), several per person, each sharing the
+  meal plan, the shopping list, the chores or any of them, live
+- Chores by day, weekday or interval, for someone or anyone; the last one of
+  the day checks the household habit in
+- Entering a planned meal for whoever ate along, into their own diaries
+- Shared meals: week of meals and shopping list, live; AI week planning
   with portions sized to shared targets; meal ideas by hand; the planning
   chat with undo; lists from the plan by shopping rhythm; the planned meal
   waiting in the diary, eaten in one tap
@@ -68,8 +73,11 @@ the events are there, but not built.
 when the app restores purchases; App Store Server Notifications and Play
 real-time developer notifications would update `subscriptions` at once.
 
-**Offline households.** The feed works offline; the meal plan and the
-shopping list need a connection to change.
+**Offline groups.** The feed works offline; the meal plan, the shopping list
+and the chores need a connection to change.
+
+**More to share.** The training plan is still each person's own. Groups are
+built to take more kinds of things ([`backend.md`](backend.md#households)).
 
 **More languages.** The infrastructure is there — a new language is an ARB file
 plus one entry in `kSupportedLocales`, no code. Obvious candidates: Spanish,

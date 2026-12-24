@@ -10,6 +10,7 @@ import '../../state/household_providers.dart';
 import '../../state/providers.dart';
 import '../../theme/theme.dart';
 import '../widgets/app_card.dart';
+import '../groups/group_bar.dart';
 import 'household_load_error.dart';
 
 /// The household's shopping list, by aisle, ticked off live by everyone.
@@ -47,7 +48,7 @@ class _ShoppingViewState extends ConsumerState<ShoppingView> {
     final AppLocalizations l10n = context.l10n;
     ref.watch(sharedTargetsSyncProvider);
     final AsyncValue<List<ShoppingListInfo>> lists = ref.watch(openListsProvider);
-    final Household? household = ref.watch(householdProvider).valueOrNull;
+    final Household? household = ref.watch(householdProvider(SharedThing.shopping)).valueOrNull;
 
     // Every realtime tick reloads the lists; the old ones stay on screen
     // meanwhile, so the scroll position and the typed line survive it.
@@ -64,6 +65,8 @@ class _ShoppingViewState extends ConsumerState<ShoppingView> {
           padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md,
               AppSpacing.md, AppSpacing.xxl + MediaQuery.paddingOf(context).bottom),
           children: <Widget>[
+            const GroupBar(SharedThing.shopping),
+            const SizedBox(height: AppSpacing.sm),
             if (household != null)
               Text(
                 l10n.shopCadenceLine(l10n.cadenceLabel(household.cadence)),
@@ -358,7 +361,7 @@ class _ListBodyState extends ConsumerState<_ListBody> {
       for (final ShoppingLine l in _adding)
         if (!server.any((ShoppingLine s) => s.id == l.id)) l,
     ];
-    final Household? household = ref.watch(householdProvider).valueOrNull;
+    final Household? household = ref.watch(householdProvider(SharedThing.shopping)).valueOrNull;
     final int done = lines.where((ShoppingLine l) => l.checked).length;
 
     final Map<ShopCategory, List<ShoppingLine>> byAisle =

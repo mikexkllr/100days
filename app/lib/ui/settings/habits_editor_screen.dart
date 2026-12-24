@@ -14,7 +14,11 @@ import '../widgets/app_card.dart';
 /// frequency and a habit taken out all apply from a day on, and the days
 /// before keep counting by the rules they were counted with.
 class HabitsEditorScreen extends ConsumerStatefulWidget {
-  const HabitsEditorScreen({super.key});
+  const HabitsEditorScreen({super.key, this.adding});
+
+  /// A habit to start with as added, for a screen that offers it. Saved,
+  /// like everything here, with the button.
+  final HabitCategory? adding;
 
   @override
   ConsumerState<HabitsEditorScreen> createState() => _HabitsEditorState();
@@ -71,6 +75,10 @@ class _HabitsEditorState extends ConsumerState<HabitsEditorScreen> {
   late final List<_Draft> _drafts = <_Draft>[
     for (final Habit h in _snapshot.challenge!.habits)
       if (!h.isRetiredOn(_snapshot.today)) _Draft(h),
+    if (widget.adding case final HabitCategory c
+        when !_snapshot.challenge!.habits.any((Habit h) =>
+            h.category == c && !h.isRetiredOn(_snapshot.today)))
+      _Draft.added(_newHabit(c)),
   ];
   bool _saving = false;
 
@@ -127,9 +135,18 @@ class _HabitsEditorState extends ConsumerState<HabitsEditorScreen> {
     if (ok == true) setState(() => draft.removed = true);
   }
 
+  /// Taken out earlier and back now: a new habit beside the old one, so the
+  /// days the old one was out of the challenge stay out of it.
+  Habit _newHabit(HabitCategory category) =>
+      _snapshot.challenge!.habitById(category.name) == null
+          ? Habit.fromCategory(category)
+          : Habit.fromCategory(
+              category,
+              id: '${category.name}-${DateTime.now().millisecondsSinceEpoch}',
+            );
+
   Future<void> _add() async {
     final AppLocalizations l10n = context.l10n;
-    final Challenge challenge = _snapshot.challenge!;
     final Set<String> present = <String>{
       for (final _Draft d in _drafts)
         if (!d.removed) d.habit.id,
@@ -170,14 +187,7 @@ class _HabitsEditorState extends ConsumerState<HabitsEditorScreen> {
     if (picked == null || !mounted) return;
     Habit habit;
     if (picked is HabitCategory) {
-      // Taken out earlier and back now: a new habit beside the old one, so
-      // the days the old one was out of the challenge stay out of it.
-      habit = challenge.habitById(picked.name) == null
-          ? Habit.fromCategory(picked)
-          : Habit.fromCategory(
-              picked,
-              id: '${picked.name}-${DateTime.now().millisecondsSinceEpoch}',
-            );
+      habit = _newHabit(picked);
     } else {
       final String? name = await _askName();
       if (name == null || name.trim().isEmpty) return;
