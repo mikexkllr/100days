@@ -1,5 +1,3 @@
-• Haushalt beitreten: Du siehst beide Pläne nebeneinander, und deiner kommt auf Wunsch mit.
-• Plan später einrichten: Ein Satz genügt, Funki baut ihn dir.
-• Funki sagt Bescheid, wenn der Ernährungsplan ausgeschaltet ist.
-• Schlägt die Anmeldung fehl, erfährst du, woran es liegt.
-• Kleine Darstellungsfehler behoben.
+• Haushaltsplan: Aufgaben für jeden Tag planen und gemeinsam abhaken. Auf Wunsch zählen sie zu deinen 100 Tagen.
+• Teilen, mit wem du willst: Essensplan, Einkaufsliste und Haushaltsplan mit Partner, WG oder Gym-Buddies, auch in mehreren Gruppen.
+• Wer hat mitgegessen? Trag ein gemeinsames Essen gleich für alle ein.
